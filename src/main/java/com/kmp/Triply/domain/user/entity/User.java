@@ -69,6 +69,30 @@ public class User {
         this.socialId = socialId;
     }
 
+    /**
+     * 심사·체험용 계정. 소셜 계정이 없으므로 key 로 email·social_id 의 유니크 자리를 채운다.
+     * 실제 메일 주소와 겹치지 않도록 예약 도메인(.invalid)을 쓴다.
+     */
+    public static User demo(String key, String nickname) {
+        User user = User.builder()
+                .email("demo_" + key + "@triply.invalid")
+                .nickname(nickname)
+                .socialProvider(SocialProvider.DEMO)
+                .socialId("demo_" + key)
+                .build();
+        user.role = Role.DEMO;
+        return user;
+    }
+
+    public boolean isDemo() {
+        return this.role == Role.DEMO;
+    }
+
+    /** 현장에 가지 않고 스팟 도착을 처리할 수 있는 계정인지. 일반 사용자는 반드시 GPS 로 인증한다. */
+    public boolean canSkipGps() {
+        return this.role == Role.DEMO || this.role == Role.ADMIN;
+    }
+
     /** 전달된 값만 갱신 (null 이면 기존 값 유지 — 닉네임만 수정해도 프로필 이미지가 지워지지 않도록) */
     public void updateProfile(String nickname, String profileImg) {
         if (nickname != null && !nickname.isBlank()) this.nickname = nickname;

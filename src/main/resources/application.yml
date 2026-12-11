@@ -127,6 +127,17 @@ game:
     running-expire-hours: ${GAME_ROOM_RUNNING_EXPIRE_HOURS:24}
     cleanup-check-delay-ms: ${GAME_ROOM_CLEANUP_CHECK_DELAY_MS:300000}
 
+# ===== 심사위원·체험 모드 =====
+# 켜면 로그인 화면의 "심사위원·체험으로 둘러보기"(POST /api/auth/demo)로 가입 없이 체험 계정을 받는다.
+# 체험 계정만 GPS 없이 스팟에 도착할 수 있고, 코스 랭킹·쿠폰에서 빠지며 expire-hours 뒤 탈퇴 처리된다.
+# 공모전 심사 기간에만 켠다.
+triply:
+  demo:
+    enabled: ${TRIPLY_DEMO_ENABLED:false}
+    max-per-ip-per-hour: ${TRIPLY_DEMO_MAX_PER_IP_PER_HOUR:20}
+    expire-hours: ${TRIPLY_DEMO_EXPIRE_HOURS:24}
+    cleanup-check-delay-ms: ${TRIPLY_DEMO_CLEANUP_CHECK_DELAY_MS:3600000}
+
 # ===== 미션 사진 인증 =====
 # 저장소: OCI Object Storage 의 S3 호환 API. 값이 비어 있으면 사진 미션 제출이 503 으로 거부된다.
 # (조용히 통과시키면 인증이 없는 것과 같으므로 일부러 막는다)

@@ -82,24 +82,14 @@ public class GamePlayService {
     @Transactional
     public SpotArriveResponse arriveSpot(Long userId, Long roomId, Long spotId, SpotArriveRequest request) {
         Team team = teamRepository.findOfRoom(roomId);
-        teamMemberUser(team.getId(), userId);
+        User arriver = teamMemberUser(team.getId(), userId);
         GameRoom room = team.getGameRoom();
         validateRunning(room);
 
         CourseSpot spot = getCourseSpotInCourse(spotId, room.getCourse().getId());
         validateSequentialOrder(team.getId(), room.getCourse().getId(), spot);
 
-        Integer distanceMeters = null;
-        if (!request.isSkipGps()) {
-            if (request.getLat() == null || request.getLng() == null) {
-                throw new CustomException(ErrorCode.INVALID_INPUT_VALUE);
-            }
-            double distance = haversineMeters(spot.getLat(), spot.getLng(), request.getLat(), request.getLng());
-            if (distance > spot.getRadiusMeters()) {
-                throw new CustomException(ErrorCode.OUT_OF_RANGE);
-            }
-            distanceMeters = (int) Math.round(distance);
-        }
+        Integer distanceMeters = verifyArrival(arriver, spot, request);
 
         GameProgress progress = gameProgressRepository.findByTeamIdAndCourseSpotId(team.getId(), spotId)
                 .orElseGet(() -> gameProgressRepository.save(GameProgress.builder()
@@ -442,6 +432,31 @@ public class GamePlayService {
         if (!teamMemberRepository.existsByTeamGameRoomIdAndUserIdAndIsActiveTrue(roomId, userId)) {
             throw new CustomException(ErrorCode.NOT_TEAM_MEMBER);
         }
+    }
+
+    /**
+     * 스팟 도착 인증. 통과하면 스팟까지의 거리(m)를, GPS 를 건너뛰었으면 null 을 돌려준다.
+     *
+     * <p>현장 방문 인증이 이 서비스의 핵심이라 일반 사용자는 반드시 좌표로 인증한다.
+     * 예전에는 요청에 skipGps=true 만 실으면 누구나 건너뛸 수 있었다.
+     * 이제 건너뛰기는 체험(DEMO)·관리자 계정에만 허용한다 — 충청에 직접 갈 수 없는 심사위원이
+     * 게임 흐름을 끝까지 볼 수 있게 하는 통로다.
+     */
+    Integer verifyArrival(User user, CourseSpot spot, SpotArriveRequest request) {
+        if (request.isSkipGps()) {
+            if (!user.canSkipGps()) {
+                throw new CustomException(ErrorCode.GPS_REQUIRED);
+            }
+            return null;
+        }
+        if (request.getLat() == null || request.getLng() == null) {
+            throw new CustomException(ErrorCode.INVALID_INPUT_VALUE);
+        }
+        double distance = haversineMeters(spot.getLat(), spot.getLng(), request.getLat(), request.getLng());
+        if (distance > spot.getRadiusMeters()) {
+            throw new CustomException(ErrorCode.OUT_OF_RANGE);
+        }
+        return (int) Math.round(distance);
     }
 
     private double haversineMeters(BigDecimal lat1, BigDecimal lng1, BigDecimal lat2, BigDecimal lng2) {
