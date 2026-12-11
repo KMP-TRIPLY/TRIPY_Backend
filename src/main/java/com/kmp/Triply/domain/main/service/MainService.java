@@ -13,6 +13,7 @@ import com.kmp.Triply.global.exception.ErrorCode;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
@@ -36,6 +37,11 @@ public class MainService {
     private final TripRepository tripRepository;
     private final TourismApiService tourismApiService;
 
+    /**
+     * 트랜잭션 밖에서 돈다. 추천 명소 조회(TourismApiService)가 REQUIRES_NEW 라, 바깥 트랜잭션이 있으면
+     * 요청 하나가 DB 커넥션을 둘 잡는다 — 동시 접속이 풀 크기에 닿으면 서로 기다리다 함께 멈춘다.
+     */
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public DashboardResponse getDashboard(Long userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));

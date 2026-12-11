@@ -34,6 +34,8 @@ spring:
       hibernate:
         format_sql: ${SPRING_JPA_SHOW_SQL:false}
         dialect: org.hibernate.dialect.PostgreSQLDialect
+        # LAZY 연관을 행마다 따로 읽는 N+1 을 IN 쿼리로 묶는다 (게임 기록·방 멤버·정산·쿠폰 목록).
+        default_batch_fetch_size: 100
 
   # ===== Redis =====
   # 소셜 로그인의 인가 요청이 여기 얹혀 있다. 붙지 않으면 로그인이 전부 실패하므로
