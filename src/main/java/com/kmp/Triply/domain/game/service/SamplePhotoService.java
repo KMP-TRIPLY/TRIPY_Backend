@@ -30,6 +30,7 @@ public class SamplePhotoService {
         String url = source.hasUrl()
                 ? source.thumbnailUrl()
                 : tourismApiService.findThumbnailUrl(source.openApiContentId())
+                        .or(() -> tourismApiService.findGalleryPhoto(source.openApiContentId()))
                         .orElseThrow(() -> new CustomException(ErrorCode.SAMPLE_PHOTO_UNAVAILABLE));
         MissionPhotoReader.Image image = missionPhotoReader.readBytes(samplePhotoFetcher.fetch(url));
         return gamePlayService.submitPhotoMission(userId, missionId, roomId, image.bytes(), image.contentType(), true);

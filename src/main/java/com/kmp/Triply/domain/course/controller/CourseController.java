@@ -12,6 +12,8 @@ import com.kmp.Triply.domain.course.WeatherCondition;
 import com.kmp.Triply.domain.course.entity.CourseTag;
 import com.kmp.Triply.domain.course.entity.IndoorType;
 import com.kmp.Triply.domain.course.service.CourseService;
+import com.kmp.Triply.domain.tourism.dto.response.RelatedSpotsResponse;
+import com.kmp.Triply.domain.tourism.service.RelatedSpotService;
 import com.kmp.Triply.global.common.ApiResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -33,6 +35,16 @@ import java.util.Set;
 public class CourseController {
 
     private final CourseService courseService;
+    private final RelatedSpotService relatedSpotService;
+
+    @Operation(summary = "코스를 끝낸 뒤 다음에 가 볼 곳",
+            description = "한국관광공사 관광지별 연관 관광지 정보(티맵 내비게이션 이동 기준)로, 이 코스의 스팟에서 "
+                    + "사람들이 그 다음에 많이 간 관광지·식당·숙소를 분류별 최대 5곳씩 돌려줍니다. "
+                    + "코스에 이미 있는 곳은 뺍니다. 관광공사 응답이 없으면 빈 목록입니다.")
+    @GetMapping("/{courseId}/related-spots")
+    public ResponseEntity<ApiResponse<RelatedSpotsResponse>> getRelatedSpots(@PathVariable Long courseId) {
+        return ResponseEntity.ok(ApiResponse.ok(relatedSpotService.forCourse(courseId)));
+    }
 
     @Operation(summary = "코스 생성", description = "새로운 스토리텔링 코스를 생성합니다.")
     @PostMapping

@@ -158,7 +158,7 @@ mission:
       enabled: ${MISSION_PHOTO_AI_ENABLED:true}
       api-key: ${OPENAI_API_KEY:}
       base-url: ${OPENAI_BASE_URL:https://api.openai.com/v1}
-      model: ${MISSION_PHOTO_AI_MODEL:gpt-5-mini}
+      model: ${MISSION_PHOTO_AI_MODEL:gpt-6.1-terra}
       # 이 값 이상이면 통과. 오탐으로 게임이 막히면 재배포 없이 조정할 수 있어야 한다.
       # 통과는 0.8 대, 거부는 0.2 대로 갈리므로 그 사이에 둔다. 낮춰도 거부가 새지 않는다.
       threshold: ${MISSION_PHOTO_AI_THRESHOLD:0.6}
@@ -173,3 +173,8 @@ tourism:
     # 공모전 심사가 인증키의 실제 API 호출 이력을 검증하므로 실시간 호출에 가깝게 유지한다 —
     # 늘리기 전에 그 제약을 먼저 확인할 것.
     cache-hours: ${TOURISM_API_CACHE_HOURS:1}
+    photo-base-url: https://apis.data.go.kr/B551011/PhotoGalleryService1
+  # 관광지별 연관 관광지 정보 (코스를 끝낸 뒤 "다음에 가 볼 곳"). 원천 데이터가 월 단위이고 2025년 4월까지다.
+  related:
+    base-url: https://apis.data.go.kr/B551011/TarRlteTarService1
+    base-ym: ${TOURISM_RELATED_BASE_YM:202504}
