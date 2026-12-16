@@ -12,6 +12,8 @@ public class UserResponse {
     private String email;
     private String nickname;
     private String profileImage;
+    /** USER / ADMIN / DEMO. 프론트는 DEMO 일 때 체험 모드 배너와 "이 장소로 이동" 버튼을 보여준다. */
+    private String role;
 
     public static UserResponse from(User user) {
         return UserResponse.builder()
@@ -19,6 +21,7 @@ public class UserResponse {
                 .email(user.getEmail())
                 .nickname(user.getNickname())
                 .profileImage(user.getProfileImg())
+                .role(user.getRole().name())
                 .build();
     }
 }

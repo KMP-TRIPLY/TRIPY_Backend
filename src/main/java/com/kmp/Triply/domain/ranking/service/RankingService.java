@@ -12,6 +12,7 @@ import com.kmp.Triply.domain.ranking.dto.response.RankingResponse;
 import com.kmp.Triply.domain.ranking.entity.Ranking;
 import com.kmp.Triply.domain.ranking.entity.RankingType;
 import com.kmp.Triply.domain.ranking.repository.RankingRepository;
+import com.kmp.Triply.domain.user.entity.Role;
 import com.kmp.Triply.global.exception.CustomException;
 import com.kmp.Triply.global.exception.ErrorCode;
 import lombok.RequiredArgsConstructor;
@@ -69,17 +70,19 @@ public class RankingService {
     }
 
     private List<RankingEntryResponse> getCourseRoomRankings(Long courseId) {
-        List<Ranking> storedRankings = rankingRepository.findAllByGameRoomCourseIdAndRankingTypeOrderByFinalScoreDescRankAsc(
+        List<Ranking> storedRankings = rankingRepository.findCourseRankingsExcludingHostRole(
                 courseId,
-                RankingType.ROOM
+                RankingType.ROOM,
+                Role.DEMO
         );
         return toStoredRankings(storedRankings);
     }
 
     private List<RankingEntryResponse> getCoursePersonalRankings(Long courseId) {
-        List<Ranking> storedRankings = rankingRepository.findAllByGameRoomCourseIdAndRankingTypeOrderByFinalScoreDescRankAsc(
+        List<Ranking> storedRankings = rankingRepository.findCourseRankingsExcludingHostRole(
                 courseId,
-                RankingType.PERSONAL
+                RankingType.PERSONAL,
+                Role.DEMO
         );
         return toStoredRankings(storedRankings);
     }

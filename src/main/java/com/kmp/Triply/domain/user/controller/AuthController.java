@@ -3,9 +3,11 @@ package com.kmp.Triply.domain.user.controller;
 import com.kmp.Triply.domain.user.dto.request.TokenRefreshRequest;
 import com.kmp.Triply.domain.user.dto.response.TokenResponse;
 import com.kmp.Triply.domain.user.service.AuthService;
+import com.kmp.Triply.domain.user.service.DemoAuthService;
 import com.kmp.Triply.global.common.ApiResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -31,6 +33,19 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthController {
 
     private final AuthService authService;
+    private final DemoAuthService demoAuthService;
+
+    @Operation(summary = "심사위원·체험 계정으로 시작", description = """
+            소셜 가입 없이 체험 계정을 새로 만들고 토큰을 발급합니다.
+            체험 계정은 스팟 도착 시 skipGps=true 로 현장 GPS 인증을 건너뛸 수 있습니다.
+            코스 랭킹·쿠폰에서 제외되고, 일반 사용자의 방에는 들어갈 수 없으며, 24시간 뒤 정리됩니다.
+            서버 설정 triply.demo.enabled 가 꺼져 있으면 404 입니다.
+            """)
+    @PostMapping("/demo")
+    public ResponseEntity<ApiResponse<TokenResponse>> demoLogin(HttpServletRequest request) {
+        // server.forward-headers-strategy=framework 라 프록시 뒤에서도 실제 접속 IP 가 들어온다.
+        return ResponseEntity.ok(ApiResponse.ok(demoAuthService.login(request.getRemoteAddr())));
+    }
 
     @Operation(summary = "액세스 토큰 재발급", description = "리프레시 토큰으로 새 액세스/리프레시 토큰을 발급합니다.")
     @PostMapping("/refresh")

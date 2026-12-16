@@ -32,6 +32,7 @@ import com.kmp.Triply.domain.game.repository.GameProgressRepository;
 import com.kmp.Triply.domain.game.repository.MissionAttemptRepository;
 import com.kmp.Triply.domain.game.repository.TeamMemberRepository;
 import com.kmp.Triply.domain.game.repository.TeamRepository;
+import com.kmp.Triply.domain.tourism.entity.TourismSpot;
 import com.kmp.Triply.domain.user.entity.User;
 import com.kmp.Triply.domain.user.service.NotificationService;
 import com.kmp.Triply.global.exception.CustomException;
@@ -82,24 +83,14 @@ public class GamePlayService {
     @Transactional
     public SpotArriveResponse arriveSpot(Long userId, Long roomId, Long spotId, SpotArriveRequest request) {
         Team team = teamRepository.findOfRoom(roomId);
-        teamMemberUser(team.getId(), userId);
+        User arriver = teamMemberUser(team.getId(), userId);
         GameRoom room = team.getGameRoom();
         validateRunning(room);
 
         CourseSpot spot = getCourseSpotInCourse(spotId, room.getCourse().getId());
         validateSequentialOrder(team.getId(), room.getCourse().getId(), spot);
 
-        Integer distanceMeters = null;
-        if (!request.isSkipGps()) {
-            if (request.getLat() == null || request.getLng() == null) {
-                throw new CustomException(ErrorCode.INVALID_INPUT_VALUE);
-            }
-            double distance = haversineMeters(spot.getLat(), spot.getLng(), request.getLat(), request.getLng());
-            if (distance > spot.getRadiusMeters()) {
-                throw new CustomException(ErrorCode.OUT_OF_RANGE);
-            }
-            distanceMeters = (int) Math.round(distance);
-        }
+        Integer distanceMeters = verifyArrival(arriver, spot, request);
 
         GameProgress progress = gameProgressRepository.findByTeamIdAndCourseSpotId(team.getId(), spotId)
                 .orElseGet(() -> gameProgressRepository.save(GameProgress.builder()
@@ -204,6 +195,35 @@ public class GamePlayService {
         PhotoVerdict verdict = photoVerifier.verify(image, contentType, mission);
         String photoKey = photoStorage.upload(image, contentType, missionId, submission.team().getId());
         return record(submission, verdict.passed(), null, photoKey, verdict.note());
+    }
+
+    /**
+     * 체험 계정의 "예시 사진으로 제출"에 쓸 사진 주소. 그 스팟의 한국관광공사 대표 사진이다.
+     *
+     * <p>현장에 갈 수 없는 심사위원도 사진 미션의 AI 판정까지 체험하게 하는 통로다.
+     * 제출 자체는 일반 사진 제출({@link #submitPhotoMission})과 똑같이 판정·저장·채점한다.
+     * 여기서는 일반 제출과 같은 검사(팀원·진행 중·도착 인증·중복)를 먼저 하고 주소만 돌려준다 —
+     * 검사에 걸리면 외부에서 사진을 받아오지도 않는다.
+     */
+    public String samplePhotoUrl(Long userId, Long missionId, Long roomId) {
+        Mission mission = getMission(missionId);
+        if (!requiresPhotoUpload(mission.getMissionType())) {
+            throw new CustomException(ErrorCode.NOT_PHOTO_MISSION);
+        }
+        Submission submission = validateSubmission(userId, missionId, roomId, mission);
+        return sampleUrlFor(submission.user(), submission.spot());
+    }
+
+    static String sampleUrlFor(User user, CourseSpot spot) {
+        if (!user.canSkipGps()) {
+            throw new CustomException(ErrorCode.SAMPLE_PHOTO_DEMO_ONLY);
+        }
+        TourismSpot tourismSpot = spot.getTourismSpot();
+        String url = tourismSpot == null ? null : tourismSpot.getThumbnailUrl();
+        if (url == null || url.isBlank()) {
+            throw new CustomException(ErrorCode.SAMPLE_PHOTO_UNAVAILABLE);
+        }
+        return url;
     }
 
     static boolean requiresPhotoUpload(MissionType type) {
@@ -442,6 +462,31 @@ public class GamePlayService {
         if (!teamMemberRepository.existsByTeamGameRoomIdAndUserIdAndIsActiveTrue(roomId, userId)) {
             throw new CustomException(ErrorCode.NOT_TEAM_MEMBER);
         }
+    }
+
+    /**
+     * 스팟 도착 인증. 통과하면 스팟까지의 거리(m)를, GPS 를 건너뛰었으면 null 을 돌려준다.
+     *
+     * <p>현장 방문 인증이 이 서비스의 핵심이라 일반 사용자는 반드시 좌표로 인증한다.
+     * 예전에는 요청에 skipGps=true 만 실으면 누구나 건너뛸 수 있었다.
+     * 이제 건너뛰기는 체험(DEMO)·관리자 계정에만 허용한다 — 충청에 직접 갈 수 없는 심사위원이
+     * 게임 흐름을 끝까지 볼 수 있게 하는 통로다.
+     */
+    Integer verifyArrival(User user, CourseSpot spot, SpotArriveRequest request) {
+        if (request.isSkipGps()) {
+            if (!user.canSkipGps()) {
+                throw new CustomException(ErrorCode.GPS_REQUIRED);
+            }
+            return null;
+        }
+        if (request.getLat() == null || request.getLng() == null) {
+            throw new CustomException(ErrorCode.INVALID_INPUT_VALUE);
+        }
+        double distance = haversineMeters(spot.getLat(), spot.getLng(), request.getLat(), request.getLng());
+        if (distance > spot.getRadiusMeters()) {
+            throw new CustomException(ErrorCode.OUT_OF_RANGE);
+        }
+        return (int) Math.round(distance);
     }
 
     private double haversineMeters(BigDecimal lat1, BigDecimal lng1, BigDecimal lat2, BigDecimal lng2) {

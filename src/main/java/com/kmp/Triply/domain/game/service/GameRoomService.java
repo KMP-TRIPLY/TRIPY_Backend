@@ -136,6 +136,7 @@ public class GameRoomService {
         }
 
         validatePassword(gameRoom, request);
+        validateSameAccountKind(gameRoom, user);
 
         // 새로 들어오는 사람만 대기 중인 방으로 제한한다.
         validateWaitingRoom(gameRoom);
@@ -549,6 +550,17 @@ public class GameRoomService {
         if (!StringUtils.hasText(password)
                 || !passwordEncoder.matches(password, gameRoom.getPasswordHash())) {
             throw new CustomException(ErrorCode.INVALID_GAME_ROOM_PASSWORD);
+        }
+    }
+
+    /**
+     * 체험 계정은 GPS 없이 스팟에 도착할 수 있다. 일반 사용자의 방에 섞이면 팀 전체가 현장 인증 없이
+     * 진행되므로, 체험 계정은 체험 계정끼리만 같은 방에 들어간다.
+     * 방장이 체험 계정인 방이 곧 체험 방이다 — 랭킹 제외도 이 기준을 쓴다.
+     */
+    static void validateSameAccountKind(GameRoom gameRoom, User joiner) {
+        if (joiner.isDemo() != gameRoom.getHost().isDemo()) {
+            throw new CustomException(ErrorCode.DEMO_ROOM_MIXING);
         }
     }
 

@@ -163,6 +163,10 @@ public class RewardService {
     }
 
     private Optional<UserCoupon> issueCouponIfAbsent(Coupon coupon, TeamMember member, GameRoom gameRoom, int rank) {
+        // 쿠폰은 제휴처에서 실제로 쓰는 혜택이고 발급 수량이 정해진 것도 있다. 체험 계정이 수량을 깎지 않게 한다.
+        if (member.getUser().isDemo()) {
+            return Optional.empty();
+        }
         Coupon lockedCoupon = couponRepository.findByIdForUpdate(coupon.getId())
                 .orElseThrow(() -> new CustomException(ErrorCode.COUPON_NOT_FOUND));
         Optional<UserCoupon> issuedCoupon = userCouponRepository.findByCouponIdAndUserIdAndGameRoomId(

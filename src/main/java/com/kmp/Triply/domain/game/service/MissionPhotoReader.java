@@ -33,6 +33,14 @@ public class MissionPhotoReader {
         } catch (IOException e) {
             throw new CustomException(ErrorCode.INVALID_PHOTO);
         }
+        return readBytes(bytes);
+    }
+
+    /** 서버가 직접 받아온 사진(체험 계정의 예시 사진)도 업로드와 같은 기준으로 확인한다. */
+    public Image readBytes(byte[] bytes) {
+        if (bytes == null || bytes.length == 0 || bytes.length > maxBytes) {
+            throw new CustomException(ErrorCode.INVALID_PHOTO);
+        }
         String contentType = detect(bytes);
         if (contentType == null) {
             throw new CustomException(ErrorCode.INVALID_PHOTO);

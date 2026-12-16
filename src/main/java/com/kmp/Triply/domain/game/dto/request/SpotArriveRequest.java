@@ -11,6 +11,6 @@ public class SpotArriveRequest {
     private BigDecimal lat;
     private BigDecimal lng;
 
-    // 로컬/테스트용 GPS 우회 플래그
+    // GPS 우회 플래그. 체험(DEMO)·관리자 계정만 쓸 수 있고, 일반 계정이 보내면 403(GPS_REQUIRED).
     private boolean skipGps;
 }
