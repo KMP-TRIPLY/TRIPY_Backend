@@ -66,6 +66,8 @@ public enum ErrorCode {
     PHOTO_SUBMIT_REQUIRED(HttpStatus.BAD_REQUEST, "사진 인증 미션은 사진 업로드로 제출해야 합니다."),
     NOT_PHOTO_MISSION(HttpStatus.BAD_REQUEST, "사진으로 제출할 수 없는 미션입니다."),
     INVALID_PHOTO(HttpStatus.BAD_REQUEST, "이미지 파일이 아니거나 허용 크기를 넘었습니다."),
+    SAMPLE_PHOTO_DEMO_ONLY(HttpStatus.FORBIDDEN, "예시 사진 제출은 체험 계정만 쓸 수 있습니다."),
+    SAMPLE_PHOTO_UNAVAILABLE(HttpStatus.NOT_FOUND, "이 장소에는 예시 사진이 없습니다. 직접 찍은 사진을 올려 주세요."),
     PHOTO_STORAGE_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "사진 저장소를 사용할 수 없습니다."),
     PHOTO_VERIFICATION_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "사진 인증 판정을 할 수 없습니다. 잠시 후 다시 제출해주세요."),
 
