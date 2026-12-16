@@ -1,12 +1,14 @@
 package com.kmp.Triply.domain.game.service;
 
 import com.kmp.Triply.domain.game.entity.GameRoom;
+import com.kmp.Triply.domain.user.entity.Role;
 import com.kmp.Triply.domain.user.entity.SocialProvider;
 import com.kmp.Triply.domain.user.entity.User;
 import com.kmp.Triply.global.exception.CustomException;
 import com.kmp.Triply.global.exception.ErrorCode;
 import org.junit.jupiter.api.Test;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
@@ -46,6 +48,19 @@ class DemoRoomMixingTest {
                 .doesNotThrowAnyException();
         assertThatCode(() -> GameRoomService.validateSameAccountKind(roomHostedBy(demo), demo))
                 .doesNotThrowAnyException();
+    }
+
+    @Test
+    void 방_목록에는_들어갈_수_있는_방만_보인다() {
+        // 목록에 보이는 방(방장 역할)과 실제로 들어갈 수 있는 방이 같은 기준이어야 한다.
+        for (User viewer : new User[]{normal, demo}) {
+            for (User host : new User[]{normal, demo}) {
+                boolean visible = GameRoomService.visibleHostRoles(viewer).contains(host.getRole());
+                boolean joinable = host.isDemo() == viewer.isDemo();
+                assertThat(visible).as("viewer=%s host=%s", viewer.getRole(), host.getRole()).isEqualTo(joinable);
+            }
+        }
+        assertThat(GameRoomService.visibleHostRoles(normal)).contains(Role.USER, Role.ADMIN);
     }
 
     private static GameRoom roomHostedBy(User host) {

@@ -54,10 +54,12 @@ public class GameRoomController {
 
     @Operation(summary = "대기 중인 게임방 목록",
             description = "참여할 수 있는 방 목록입니다. 각 항목의 roomId 로 참여합니다. "
-                    + "locked=true 면 비밀번호(숫자 5자리)가 필요하고, full=true 면 정원이 차서 들어갈 수 없습니다.")
+                    + "locked=true 면 비밀번호(숫자 5자리)가 필요하고, full=true 면 정원이 차서 들어갈 수 없습니다. "
+                    + "체험(심사위원) 계정에는 체험 방만, 일반 계정에는 일반 방만 보입니다.")
     @GetMapping("/game-rooms")
-    public ResponseEntity<ApiResponse<List<GameRoomSummaryResponse>>> getWaitingRooms() {
-        return ResponseEntity.ok(ApiResponse.ok(gameRoomService.getWaitingRooms()));
+    public ResponseEntity<ApiResponse<List<GameRoomSummaryResponse>>> getWaitingRooms(
+            @AuthenticationPrincipal Long userId) {
+        return ResponseEntity.ok(ApiResponse.ok(gameRoomService.getWaitingRooms(userId)));
     }
 
     @Operation(summary = "내가 참여 중인 게임방",
