@@ -64,7 +64,9 @@ public class CourseSpotThumbnailWarmer {
                 break;
             }
             tried++;
-            if (tourismApiService.findThumbnailUrl(contentId).isPresent()) {
+            // 국문 관광정보에서 먼저 찾고, 없으면 관광사진 정보에서 찾는다
+            if (tourismApiService.findThumbnailUrl(contentId).isPresent()
+                    || tourismApiService.findGalleryPhoto(contentId).isPresent()) {
                 filled++;
             }
         }

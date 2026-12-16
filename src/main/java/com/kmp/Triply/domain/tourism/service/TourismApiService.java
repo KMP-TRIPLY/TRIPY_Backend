@@ -88,6 +88,9 @@ public class TourismApiService {
     @Value("${tourism.api.cache-hours:24}")
     private int cacheHours;
 
+    @Value("${tourism.api.photo-base-url:https://apis.data.go.kr/B551011/PhotoGalleryService1}")
+    private String photoBaseUrl;
+
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public List<RecommendationResponse> getChungcheongRecommendations() {
         List<RecommendationResponse> results = new ArrayList<>();
@@ -154,6 +157,56 @@ public class TourismApiService {
             log.warn("스팟 사진 조회 실패. contentId={}, name={}", openApiContentId, spot.getName(), e);
             return Optional.empty();
         }
+    }
+
+    /**
+     * 국문 관광정보에 사진이 없는 스팟을 관광사진 정보(PhotoGalleryService1)에서 찾는다.
+     *
+     * <p>코스 스팟 중에는 관광정보 목록에 사진이 없는 곳이 있다 (예: 박물관 부속 전시관, 출렁다리).
+     * 관광사진 정보는 관광공사가 직접 찍은 사진이라 그런 곳도 있는 경우가 많다.
+     * 제목이 스팟 이름으로 시작하는 사진만 쓴다 — 키워드만 맞는 엉뚱한 사진을 붙이지 않기 위해서다.
+     * 찾으면 tourism_spots 에 저장한다. 못 찾거나 실패하면 빈 값.
+     */
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public Optional<String> findGalleryPhoto(String openApiContentId) {
+        TourismSpot spot = tourismSpotRepository.findByOpenApiContentId(openApiContentId).orElse(null);
+        if (spot == null || !StringUtils.hasText(spot.getName())) {
+            return Optional.empty();
+        }
+        if (StringUtils.hasText(spot.getThumbnailUrl())) {
+            return Optional.of(spot.getThumbnailUrl());
+        }
+        try {
+            String uri = photoBaseUrl + "/gallerySearchList1?serviceKey=" + apiKey
+                    + "&keyword=" + java.net.URLEncoder.encode(spot.getName(), java.nio.charset.StandardCharsets.UTF_8)
+                    + "&numOfRows=20&pageNo=1&arrange=A&MobileOS=ETC&MobileApp=Triply&_type=json";
+            String rawJson = restClient.get().uri(java.net.URI.create(uri)).retrieve().body(String.class);
+            String image = pickGalleryPhoto(parseItemNodes(rawJson), spot.getName());
+            if (!StringUtils.hasText(image)) {
+                return Optional.empty();
+            }
+            spot.updateThumbnailUrl(image);
+            return Optional.of(image);
+        } catch (Exception e) {
+            log.warn("관광사진 조회 실패. contentId={}, name={}", openApiContentId, spot.getName(), e);
+            return Optional.empty();
+        }
+    }
+
+    /** 관광사진 응답에서 제목이 스팟 이름으로 시작하는 첫 사진 */
+    static String pickGalleryPhoto(List<JsonNode> items, String spotName) {
+        String wanted = normalizeSpotName(spotName);
+        if (wanted.isEmpty()) {
+            return null;
+        }
+        for (JsonNode item : items) {
+            String url = item.path("galWebImageUrl").asText("");
+            String title = normalizeSpotName(item.path("galTitle").asText(""));
+            if (!url.isBlank() && title.startsWith(wanted)) {
+                return url;
+            }
+        }
+        return null;
     }
 
     /**
