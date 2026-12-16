@@ -27,18 +27,41 @@ class SamplePhotoTest {
 
     @Test
     void 체험_계정은_스팟의_관광공사_대표_사진을_쓴다() {
-        assertThat(GamePlayService.sampleUrlFor(demo, spotWithPhoto(KTO_PHOTO))).isEqualTo(KTO_PHOTO);
+        GamePlayService.SampleSource source = GamePlayService.sampleSourceFor(demo, spotWithPhoto(KTO_PHOTO));
+        assertThat(source.hasUrl()).isTrue();
+        assertThat(source.thumbnailUrl()).isEqualTo(KTO_PHOTO);
+    }
+
+    @Test
+    void 대표_사진이_비어_있으면_관광공사에서_찾을_콘텐츠_ID를_준다() {
+        // 코스 스팟은 손으로 넣은 것이 많아 대표 사진이 비어 있다
+        CourseSpot spot = CourseSpot.builder()
+                .tourismSpot(TourismSpot.builder().openApiContentId("MANUAL-BUYEO-MUSEUM").thumbnailUrl(null).build())
+                .build();
+        GamePlayService.SampleSource source = GamePlayService.sampleSourceFor(demo, spot);
+        assertThat(source.hasUrl()).isFalse();
+        assertThat(source.openApiContentId()).isEqualTo("MANUAL-BUYEO-MUSEUM");
+        assertThat(GamePlayService.sampleSourceFor(demo, spotWithPhoto(" ")).hasUrl()).isFalse();
     }
 
     @Test
     void 일반_계정은_예시_사진을_쓸_수_없다() {
-        assertError(() -> GamePlayService.sampleUrlFor(normal, spotWithPhoto(KTO_PHOTO)), ErrorCode.SAMPLE_PHOTO_DEMO_ONLY);
+        assertError(() -> GamePlayService.sampleSourceFor(normal, spotWithPhoto(KTO_PHOTO)), ErrorCode.SAMPLE_PHOTO_DEMO_ONLY);
     }
 
     @Test
-    void 대표_사진이_없는_스팟이면_404() {
-        assertError(() -> GamePlayService.sampleUrlFor(demo, spotWithPhoto(" ")), ErrorCode.SAMPLE_PHOTO_UNAVAILABLE);
-        assertError(() -> GamePlayService.sampleUrlFor(demo, CourseSpot.builder().build()), ErrorCode.SAMPLE_PHOTO_UNAVAILABLE);
+    void 관광지_정보가_없는_스팟이면_404() {
+        assertError(() -> GamePlayService.sampleSourceFor(demo, CourseSpot.builder().build()), ErrorCode.SAMPLE_PHOTO_UNAVAILABLE);
+    }
+
+    @Test
+    void 체험_계정만_AI_불통과여도_진행한다() {
+        PhotoVerdict failed = new PhotoVerdict(false, 0.1, "박물관 외관", "사람을 찍으라는 미션인데 사람이 없다");
+        PhotoVerdict passed = new PhotoVerdict(true, 0.9, "사람 두 명", "사람이 보인다");
+
+        assertThat(GamePlayService.demoPassThrough(demo, failed)).isTrue();
+        assertThat(GamePlayService.demoPassThrough(demo, passed)).isFalse();   // 통과면 그냥 통과
+        assertThat(GamePlayService.demoPassThrough(normal, failed)).isFalse(); // 일반 사용자는 그대로 오답
     }
 
     @Test

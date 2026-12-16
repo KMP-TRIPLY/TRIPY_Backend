@@ -105,6 +105,14 @@ public class PhotoVerificationService {
     }
 
     public PhotoVerdict verify(byte[] image, String contentType, Mission mission) {
+        return verify(image, contentType, mission, false);
+    }
+
+    /**
+     * @param sample 체험 계정의 "예시 사진으로 제출"이면 true. 사진이 관광공사 공식 사진이라는 걸 AI 에게 알려,
+     *               인터넷 이미지라는 이유로 떨어뜨리지 않고 미션 대상이 보이는지만 보게 한다.
+     */
+    public PhotoVerdict verify(byte[] image, String contentType, Mission mission, boolean sample) {
         if (!enabled) {
             return PhotoVerdict.skipped();
         }
@@ -112,12 +120,12 @@ public class PhotoVerificationService {
             throw new CustomException(ErrorCode.PHOTO_VERIFICATION_UNAVAILABLE);
         }
         try {
-            return parse(objectMapper, call(image, contentType, mission), threshold);
+            return parse(objectMapper, call(image, contentType, mission, sample), threshold);
         } catch (Exception first) {
             // 한 번은 일시적인 오류일 수 있다. 그래도 실패하면 통과도 오답도 아닌 503 으로 돌려보낸다.
             log.warn("사진 AI 판정 실패, 재시도합니다. missionId={}", mission.getId(), first);
             try {
-                return parse(objectMapper, call(image, contentType, mission), threshold);
+                return parse(objectMapper, call(image, contentType, mission, sample), threshold);
             } catch (Exception second) {
                 log.error("사진 AI 판정 재시도도 실패했습니다. missionId={}", mission.getId(), second);
                 throw new CustomException(ErrorCode.PHOTO_VERIFICATION_UNAVAILABLE);
@@ -125,7 +133,7 @@ public class PhotoVerificationService {
         }
     }
 
-    private String call(byte[] image, String contentType, Mission mission) {
+    private String call(byte[] image, String contentType, Mission mission, boolean sample) {
         Map<String, Object> body = Map.of(
                 "model", model,
                 // gpt-5 계열은 추론 토큰도 이 한도에서 쓴다. 너무 낮으면 본문이 빈 채로 끊긴다.
@@ -134,7 +142,7 @@ public class PhotoVerificationService {
                 "messages", List.of(
                         Map.of("role", "system", "content", SYSTEM_PROMPT),
                         Map.of("role", "user", "content", List.of(
-                                Map.of("type", "text", "text", question(mission)),
+                                Map.of("type", "text", "text", question(mission, sample)),
                                 Map.of("type", "image_url", "image_url", Map.of(
                                         "url", dataUrl(image, contentType)))))));
 
@@ -160,14 +168,27 @@ public class PhotoVerificationService {
         return "data:" + contentType + ";base64," + Base64.getEncoder().encodeToString(image);
     }
 
-    private static String question(Mission mission) {
+    static String question(Mission mission, boolean sample) {
         CourseSpot spot = mission.getCourseSpot();
         String place = spot.getTourismSpot() != null ? spot.getTourismSpot().getName() : "해당 스팟";
+        String task = mission.getQuestion() == null ? "사진 인증" : mission.getQuestion();
+        if (sample) {
+            // 예시 사진은 관광공사 공식 사진이라 "인터넷에서 받은 이미지" 규칙에 걸린다. 그 규칙만 풀고,
+            // 미션 대상이 사진에 있는지는 그대로 엄격히 본다 — 심사위원에게 AI 판정을 실제로 보여주려는 것이다.
+            return """
+                    미션: %s
+                    (참고 — 장소: %s)
+                    이 사진은 현장에 갈 수 없는 체험 사용자를 위해 쓰는 이 장소의 한국관광공사 공식 사진이다.
+                    공식·홍보 사진이거나 인터넷 이미지처럼 보인다는 이유로는 떨어뜨리지 마라.
+                    그 외 기준은 똑같다 — 미션이 요구한 대상(장소·건물·현판·풍경 등)이 이 사진에 보이는지 판정해라.
+                    사람을 찍으라는 미션인데 사람이 없으면 passed=false 로 하고, reason 에 그 이유를 적어라.
+                    """.formatted(task, place);
+        }
         return """
                 미션: %s
                 (참고 — 팀이 있는 장소: %s. GPS 로 확인된 값이라 사진으로 다시 확인할 필요는 없다.)
                 이 사진이 위 미션을 수행하고 찍은 것으로 인정될 수 있는지 판정해라.
-                """.formatted(mission.getQuestion() == null ? "사진 인증" : mission.getQuestion(), place);
+                """.formatted(task, place);
     }
 
     /** 스키마를 걸어도 응답이 망가질 수 있다. 읽어내지 못한 값은 "판정 못 함"이지 통과가 아니다. */

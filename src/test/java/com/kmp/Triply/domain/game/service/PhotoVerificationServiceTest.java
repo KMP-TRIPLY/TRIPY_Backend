@@ -1,6 +1,9 @@
 package com.kmp.Triply.domain.game.service;
 
 import tools.jackson.databind.json.JsonMapper;
+import com.kmp.Triply.domain.course.entity.CourseSpot;
+import com.kmp.Triply.domain.course.entity.Mission;
+import com.kmp.Triply.domain.course.entity.MissionType;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -50,6 +53,21 @@ class PhotoVerificationServiceTest {
     void note_는_컬럼_길이를_넘지_않는다() {
         PhotoVerdict verdict = new PhotoVerdict(false, 0.1, "가".repeat(600), "나".repeat(600));
         assertThat(verdict.note().length()).isLessThanOrEqualTo(500);
+    }
+
+
+    @Test
+    void 예시_사진일_때만_공식_사진이라고_알려준다() {
+        Mission mission = Mission.builder()
+                .courseSpot(CourseSpot.builder().build())
+                .missionType(MissionType.PHOTO).question("현판이 보이도록 찍기").build();
+
+        assertThat(PhotoVerificationService.question(mission, true))
+                .contains("현판이 보이도록 찍기", "한국관광공사 공식 사진", "떨어뜨리지 마라");
+        // 사용자가 올린 사진에는 인터넷 이미지 거부 규칙이 그대로 살아 있어야 한다.
+        assertThat(PhotoVerificationService.question(mission, false))
+                .contains("현판이 보이도록 찍기")
+                .doesNotContain("공식 사진");
     }
 
     private PhotoVerdict parse(String raw) throws Exception {
