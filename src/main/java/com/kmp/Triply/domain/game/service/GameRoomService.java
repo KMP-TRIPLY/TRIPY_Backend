@@ -34,6 +34,7 @@ import com.kmp.Triply.domain.reward.service.GameRewardGrantService;
 import com.kmp.Triply.domain.ranking.entity.RankingType;
 import com.kmp.Triply.domain.ranking.repository.RankingRepository;
 import com.kmp.Triply.domain.reward.service.RewardService;
+import com.kmp.Triply.domain.user.entity.Role;
 import com.kmp.Triply.domain.user.entity.User;
 import com.kmp.Triply.domain.user.repository.UserRepository;
 import com.kmp.Triply.domain.user.repository.UserTravelProfileRepository;
@@ -50,8 +51,10 @@ import org.springframework.transaction.annotation.Transactional;
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
@@ -158,8 +161,9 @@ public class GameRoomService {
     }
 
     /** 참여할 방 고르기. 대기 중인 방만 보여준다 — 시작한 방에는 새로 들어갈 수 없다. */
-    public List<GameRoomSummaryResponse> getWaitingRooms() {
-        return gameRoomRepository.findRoomSummariesByStatus(GameStatus.WAITING).stream()
+    public List<GameRoomSummaryResponse> getWaitingRooms(Long userId) {
+        return gameRoomRepository.findRoomSummariesByStatus(GameStatus.WAITING, visibleHostRoles(getUser(userId)))
+                .stream()
                 .map(row -> GameRoomSummaryResponse.of(
                         (GameRoom) row[0],
                         (String) row[1],
@@ -562,6 +566,11 @@ public class GameRoomService {
         if (joiner.isDemo() != gameRoom.getHost().isDemo()) {
             throw new CustomException(ErrorCode.DEMO_ROOM_MIXING);
         }
+    }
+
+    /** 방 목록에서 보일 방의 방장 역할. validateSameAccountKind 와 같은 기준이라, 보이는 방은 들어갈 수 있다. */
+    static Set<Role> visibleHostRoles(User viewer) {
+        return viewer.isDemo() ? EnumSet.of(Role.DEMO) : EnumSet.complementOf(EnumSet.of(Role.DEMO));
     }
 
     private void validateWaitingRoom(GameRoom gameRoom) {

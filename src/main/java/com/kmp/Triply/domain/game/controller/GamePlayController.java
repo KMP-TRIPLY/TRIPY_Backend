@@ -10,7 +10,7 @@ import com.kmp.Triply.domain.game.dto.response.SpotArriveResponse;
 import com.kmp.Triply.domain.game.dto.response.RoomProgressResponse;
 import com.kmp.Triply.domain.game.service.GamePlayService;
 import com.kmp.Triply.domain.game.service.MissionPhotoReader;
-import com.kmp.Triply.domain.game.service.SamplePhotoFetcher;
+import com.kmp.Triply.domain.game.service.SamplePhotoService;
 import com.kmp.Triply.global.common.ApiResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -39,21 +39,18 @@ public class GamePlayController {
 
     private final GamePlayService gamePlayService;
     private final MissionPhotoReader missionPhotoReader;
-    private final SamplePhotoFetcher samplePhotoFetcher;
+    private final SamplePhotoService samplePhotoService;
 
     @Operation(summary = "예시 사진으로 사진 미션 제출 (체험 계정 전용)",
             description = "현장에 갈 수 없는 심사위원용입니다. 그 스팟의 한국관광공사 대표 사진을 서버가 받아와 "
-                    + "일반 사진 제출과 똑같이 AI 판정합니다. 체험(DEMO)·관리자 계정만 쓸 수 있고, "
-                    + "대표 사진이 없는 스팟이면 404 입니다.")
+                    + "일반 사진 제출과 똑같이 AI 판정합니다. 대표 사진이 아직 없으면 관광공사에서 이름·좌표로 찾아 저장합니다. "
+                    + "체험(DEMO)·관리자 계정만 쓸 수 있고, 관광공사에도 사진이 없으면 404 입니다.")
     @PostMapping("/missions/{missionId}/photo/sample")
     public ResponseEntity<ApiResponse<MissionSubmitResponse>> submitSamplePhoto(
             @AuthenticationPrincipal Long userId,
             @PathVariable Long missionId,
             @RequestParam Long roomId) {
-        String url = gamePlayService.samplePhotoUrl(userId, missionId, roomId);
-        MissionPhotoReader.Image image = missionPhotoReader.readBytes(samplePhotoFetcher.fetch(url));
-        return ResponseEntity.ok(ApiResponse.ok(gamePlayService.submitPhotoMission(
-                userId, missionId, roomId, image.bytes(), image.contentType())));
+        return ResponseEntity.ok(ApiResponse.ok(samplePhotoService.submit(userId, missionId, roomId)));
     }
 
     @Operation(summary = "사진 인증 미션 제출",

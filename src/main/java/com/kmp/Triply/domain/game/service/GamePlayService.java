@@ -183,6 +183,16 @@ public class GamePlayService {
     @Transactional
     public MissionSubmitResponse submitPhotoMission(Long userId, Long missionId, Long roomId,
                                                     byte[] image, String contentType) {
+        return submitPhotoMission(userId, missionId, roomId, image, contentType, false);
+    }
+
+    /**
+     * @param sample 서버가 받아온 관광공사 예시 사진이면 true ({@link SamplePhotoService} 만 넘긴다).
+     *               사용자가 올린 사진에는 절대 true 를 주지 않는다 — AI 의 "인터넷 이미지" 거부 규칙이 풀린다.
+     */
+    @Transactional
+    public MissionSubmitResponse submitPhotoMission(Long userId, Long missionId, Long roomId,
+                                                    byte[] image, String contentType, boolean sample) {
         Mission mission = getMission(missionId);
         if (!requiresPhotoUpload(mission.getMissionType())) {
             throw new CustomException(ErrorCode.NOT_PHOTO_MISSION);
@@ -192,9 +202,29 @@ public class GamePlayService {
 
         // 판정을 못 하면 503 으로 돌려보내므로 판정을 먼저 한다 — 그래야 아무 데도 안 쓰이는 사진이 저장소에 남지 않는다.
         // 오답으로 판정돼도 사진은 올린다. 이의 제기 때 원본이 있어야 한다.
-        PhotoVerdict verdict = photoVerifier.verify(image, contentType, mission);
+        PhotoVerdict verdict = photoVerifier.verify(image, contentType, mission, sample);
         String photoKey = photoStorage.upload(image, contentType, missionId, submission.team().getId());
-        return record(submission, verdict.passed(), null, photoKey, verdict.note());
+        boolean passThrough = demoPassThrough(submission.user(), verdict);
+        String note = passThrough ? "[체험 모드: AI 불통과였지만 진행] " + verdict.note() : verdict.note();
+        MissionSubmitResponse response = record(submission, verdict.passed() || passThrough, null, photoKey, note);
+        // AI 가 본 것을 그대로 돌려준다. 체험 계정은 통과 못 해도 진행되지만, 판정 결과와 이유는 보여준다.
+        return response.toBuilder()
+                .aiPassed(verdict.passed())
+                .aiReason(verdict.reason())
+                .demoPassThrough(passThrough)
+                .build();
+    }
+
+    /**
+     * 체험(DEMO) 계정은 사진 판정에서 떨어져도 다음으로 진행한다.
+     *
+     * <p>사진 미션을 통과해야 스팟이 완료되고 다음 스팟이 열린다. 현장에 없는 심사위원은
+     * "팀 전원 인증샷" 같은 미션을 실제로 할 수 없어 첫 스팟에서 막힌다. 그래서 AI 판정은 실제로 돌려
+     * 결과를 보여주되 진행은 막지 않는다. 체험 계정은 랭킹·쿠폰에서 빠지므로 실제 사용자와의 공정성에는
+     * 영향이 없다. 일반 사용자(관리자 포함)는 지금처럼 판정을 통과해야 한다.
+     */
+    static boolean demoPassThrough(User user, PhotoVerdict verdict) {
+        return !verdict.passed() && user.isDemo();
     }
 
     /**
@@ -205,25 +235,34 @@ public class GamePlayService {
      * 여기서는 일반 제출과 같은 검사(팀원·진행 중·도착 인증·중복)를 먼저 하고 주소만 돌려준다 —
      * 검사에 걸리면 외부에서 사진을 받아오지도 않는다.
      */
-    public String samplePhotoUrl(Long userId, Long missionId, Long roomId) {
+    public SampleSource samplePhotoSource(Long userId, Long missionId, Long roomId) {
         Mission mission = getMission(missionId);
         if (!requiresPhotoUpload(mission.getMissionType())) {
             throw new CustomException(ErrorCode.NOT_PHOTO_MISSION);
         }
         Submission submission = validateSubmission(userId, missionId, roomId, mission);
-        return sampleUrlFor(submission.user(), submission.spot());
+        return sampleSourceFor(submission.user(), submission.spot());
     }
 
-    static String sampleUrlFor(User user, CourseSpot spot) {
+    /**
+     * 예시 사진의 출처. 저장된 대표 사진 주소가 있으면 그것을, 없으면 관광공사에서 찾아볼 콘텐츠 ID 를 준다.
+     * (코스 스팟은 손으로 넣은 것이 많아 대표 사진이 비어 있을 수 있다)
+     */
+    public record SampleSource(String thumbnailUrl, String openApiContentId) {
+        public boolean hasUrl() {
+            return thumbnailUrl != null && !thumbnailUrl.isBlank();
+        }
+    }
+
+    static SampleSource sampleSourceFor(User user, CourseSpot spot) {
         if (!user.canSkipGps()) {
             throw new CustomException(ErrorCode.SAMPLE_PHOTO_DEMO_ONLY);
         }
         TourismSpot tourismSpot = spot.getTourismSpot();
-        String url = tourismSpot == null ? null : tourismSpot.getThumbnailUrl();
-        if (url == null || url.isBlank()) {
+        if (tourismSpot == null) {
             throw new CustomException(ErrorCode.SAMPLE_PHOTO_UNAVAILABLE);
         }
-        return url;
+        return new SampleSource(tourismSpot.getThumbnailUrl(), tourismSpot.getOpenApiContentId());
     }
 
     static boolean requiresPhotoUpload(MissionType type) {
