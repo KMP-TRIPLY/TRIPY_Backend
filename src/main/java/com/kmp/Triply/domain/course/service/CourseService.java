@@ -17,6 +17,7 @@ import com.kmp.Triply.domain.course.dto.response.MissionResponse;
 import com.kmp.Triply.domain.course.entity.Course;
 import com.kmp.Triply.domain.course.entity.CourseSpot;
 import com.kmp.Triply.domain.course.entity.CourseTag;
+import com.kmp.Triply.domain.course.entity.Difficulty;
 import com.kmp.Triply.domain.course.entity.IndoorType;
 import com.kmp.Triply.domain.course.entity.Mission;
 import com.kmp.Triply.domain.course.repository.CourseRepository;
@@ -25,6 +26,8 @@ import com.kmp.Triply.domain.course.repository.MissionRepository;
 import com.kmp.Triply.domain.tourism.entity.TourismSpot;
 import com.kmp.Triply.domain.tourism.repository.TourismSpotRepository;
 import com.kmp.Triply.domain.user.entity.User;
+import com.kmp.Triply.domain.user.entity.UserTravelProfile;
+import com.kmp.Triply.domain.user.repository.UserTravelProfileRepository;
 import com.kmp.Triply.domain.user.repository.UserRepository;
 import com.kmp.Triply.global.exception.CustomException;
 import com.kmp.Triply.global.exception.ErrorCode;
@@ -51,6 +54,7 @@ public class CourseService {
     private final MissionRepository missionRepository;
     private final TourismSpotRepository tourismSpotRepository;
     private final UserRepository userRepository;
+    private final UserTravelProfileRepository userTravelProfileRepository;
     private final ObjectMapper objectMapper;
 
     @Transactional
@@ -110,13 +114,60 @@ public class CourseService {
      * 남은 것 중 실내 비중이 높고 해당 상황 태그가 붙은 코스를 앞에 세운다.
      */
     public List<CourseResponse> recommendCourses(String regionCode, WeatherCondition weather) {
+        return recommendCourses(regionCode, weather, null);
+    }
+
+    /**
+     * 성향 + 날씨 코스 추천. 날씨로 갈 수 없는 코스를 먼저 빼고, 성향 검사 결과가 있으면
+     * 성향 맞춤 점수가 높은 코스를 앞에 세운다. 점수가 같으면 날씨에 더 맞는 코스가 앞이다.
+     * 성향 검사를 하지 않았거나 비로그인이면 지금처럼 날씨로만 정렬한다.
+     */
+    public List<CourseResponse> recommendCourses(String regionCode, WeatherCondition weather, Long userId) {
         WeatherCondition condition = weather == null ? WeatherCondition.CLEAR : weather;
+        UserTravelProfile profile = userId == null
+                ? null
+                : userTravelProfileRepository.findByUserId(userId).orElse(null);
+        Comparator<Course> byWeather = Comparator.comparingInt((Course course) -> weatherScore(course, condition)).reversed();
+        Comparator<Course> order = profile == null
+                ? byWeather
+                : Comparator.comparingInt((Course course) -> matchScore(course, profile)).reversed().thenComparing(byWeather);
         return courseRepository.findActiveCourses(regionCode, null).stream()
                 .filter(course -> fitsWeather(course, condition))
                 // 정렬은 안정적이라 점수가 같으면 조회 순서(최신순)가 그대로 유지된다.
-                .sorted(Comparator.comparingInt((Course course) -> weatherScore(course, condition)).reversed())
-                .map(CourseResponse::from)
+                .sorted(order)
+                .map(course -> CourseResponse.from(course, profile == null ? null : matchScore(course, profile)))
                 .toList();
+    }
+
+    /**
+     * 성향 맞춤 점수(0~100). 코스 성격이 닿는 성향 축 점수의 평균이다.
+     * 역사(HISTORY) → 역사, 박물관·사진 명소(MUSEUM, PHOTO_SPOT) → 감성(문화), 맛집(FOOD) → 미식,
+     * 자연·노을(NATURE, SUNSET) → 힐링, 전부 야외이거나 어려운 코스 → 모험.
+     * 닿는 축이 없는 코스는 0점이라 뒤로 간다.
+     */
+    static int matchScore(Course course, UserTravelProfile profile) {
+        Set<CourseTag> tags = course.getTags();
+        List<Integer> axes = new java.util.ArrayList<>();
+        if (tags.contains(CourseTag.HISTORY)) {
+            axes.add((int) profile.getScoreHistory());
+        }
+        if (tags.contains(CourseTag.MUSEUM) || tags.contains(CourseTag.PHOTO_SPOT)) {
+            axes.add((int) profile.getScoreCulture());
+        }
+        if (tags.contains(CourseTag.FOOD)) {
+            axes.add((int) profile.getScoreFood());
+        }
+        if (tags.contains(CourseTag.NATURE) || tags.contains(CourseTag.SUNSET)) {
+            axes.add((int) profile.getScoreHealing());
+        }
+        if (course.getIndoorType() == IndoorType.OUTDOOR || course.getDifficulty() == Difficulty.HARD) {
+            axes.add((int) profile.getScoreAdventure());
+        }
+        if (axes.isEmpty()) {
+            return 0;
+        }
+        int sum = axes.stream().mapToInt(Integer::intValue).sum();
+        return Math.max(0, Math.min(100, Math.round((float) sum / axes.size())));
     }
 
     private boolean fitsWeather(Course course, WeatherCondition weather) {
