@@ -56,7 +56,7 @@ final class ChungnamIndoorStories {
                                                 choice("③", "성덕대왕신종", false),
                                                 choice("④", "천마도", false)),
                                         oxQuiz("백제금동대향로는 국보로 지정되어 있다", true, null),
-                                        photo("향로 전시실 앞에서 팀 전원 인증샷"))),
+                                        photo("향로 전시실이 보이도록 찍기"))),
                         new SpotDef("JEONGNIMSAJI_MUSEUM", (short) 2,
                                 "[이동] 두 번째 조각. 밖에 선 석탑은 비를 맞고 있지만, 그 탑의 이야기는 옆 건물 안에 다 있다.",
                                 BigDecimal.valueOf(36.2768), BigDecimal.valueOf(126.9089), 100, true,
@@ -67,7 +67,7 @@ final class ChungnamIndoorStories {
                                                 choice("②", "소정방", true),
                                                 choice("③", "설인귀", false),
                                                 choice("④", "이적", false)),
-                                        photo("전시관 안 정림사 복원 모형 앞에서 팀 전원 인증샷"))),
+                                        photo("전시관 안 정림사 복원 모형 찍기"))),
                         new SpotDef("BAEKJE_HISTORY_MUSEUM", (short) 3,
                                 "[최종] 마지막 조각. 백제 700년이 한 층에 정리되어 있다. 도읍이 옮겨 간 순서를 맞히면 하루가 끝난다.",
                                 BigDecimal.valueOf(36.3138), BigDecimal.valueOf(126.8898), 150, true,
@@ -78,7 +78,7 @@ final class ChungnamIndoorStories {
                                                 choice("③", "사비 → 웅진 → 한성", false),
                                                 choice("④", "한성 → 사비 → 웅진", false)),
                                         textQuiz("백제의 마지막 도읍 이름은?", "사비"),
-                                        photo("전시관 안에서 팀 전원 인증샷 — 비 오는 날의 사비 완주!")))
+                                        photo("전시관 안 전시물 찍기 — 비 오는 날의 사비 완주!")))
                 ));
     }
 
@@ -105,7 +105,7 @@ final class ChungnamIndoorStories {
                                                 choice("③", "5개", true),
                                                 choice("④", "7개", false)),
                                         textQuiz("국립생태원이 있는 충남의 시·군은?", "서천군"),
-                                        photo("열대관 안에서 팀 전원 인증샷"))),
+                                        photo("열대관 안 식물 찍기"))),
                         new SpotDef("MARINE_BIO_RESOURCES", (short) 2,
                                 "[최종] 탐사 2구역. 이번엔 바닷속이다. 비를 한 방울도 맞지 않고 서해 생물을 전부 만난다.",
                                 BigDecimal.valueOf(36.0056), BigDecimal.valueOf(126.6875), 150, true,
@@ -116,7 +116,7 @@ final class ChungnamIndoorStories {
                                                 choice("③", "곤충", false),
                                                 choice("④", "고문서", false)),
                                         oxQuiz("'씨큐리움'은 국립해양생물자원관의 전시관 이름이다", true, null),
-                                        photo("전시관 안 표본 앞에서 팀 전원 인증샷 — 표본실 탐사 완료!")))
+                                        photo("전시관 안 표본 찍기 — 표본실 탐사 완료!")))
                 ));
     }
 
@@ -142,14 +142,14 @@ final class ChungnamIndoorStories {
                                                 choice("③", "1995년", false),
                                                 choice("④", "2005년", false)),
                                         textQuiz("독립기념관의 중심 건물로, 겨레의 얼을 상징하는 대형 전시관의 이름은?", "겨레의 집"),
-                                        photo("전시관 내부에서 팀 전원 인증샷"))),
+                                        photo("전시관 내부 찍기"))),
                         new SpotDef("ONYANG_FOLK_MUSEUM", (short) 2,
                                 "[최종] 마지막 조각은 사람이 손에 쥐고 살던 물건들 사이에 있다. 비 오는 날일수록 그 방은 더 그럴듯해진다.",
                                 BigDecimal.valueOf(36.7885), BigDecimal.valueOf(127.0044), 150, true,
                                 List.of(
                                         oxQuiz("온양은 조선시대 임금들이 찾던 온천으로 이름난 곳이다", true, null),
                                         textQuiz("온양민속박물관이 있는 충남의 시는?", "아산시"),
-                                        photo("전시실 안 민속품 앞에서 팀 전원 인증샷 — 실내 탐사 완료!")))
+                                        photo("전시실 안 민속품 찍기 — 실내 탐사 완료!")))
                 ));
     }
 
