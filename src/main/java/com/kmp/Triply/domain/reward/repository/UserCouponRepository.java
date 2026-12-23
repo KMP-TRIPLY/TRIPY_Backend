@@ -2,6 +2,8 @@ package com.kmp.Triply.domain.reward.repository;
 
 import com.kmp.Triply.domain.reward.entity.UserCoupon;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.security.SecureRandom;
 import java.util.List;
@@ -21,6 +23,17 @@ public interface UserCouponRepository extends JpaRepository<UserCoupon, Long> {
     boolean existsByCouponCode(String couponCode);
 
     long countByCouponId(Long couponId);
+
+    /**
+     * 발급 한도에 셀 발급 수. 체험(DEMO) 계정이 받은 쿠폰은 심사용 체험이라 한도에 넣지 않는다 —
+     * 심사위원이 쿠폰 보상을 볼 수 있으면서 제휴처의 실제 발급 수량은 줄지 않는다.
+     */
+    @Query("""
+            select count(uc) from UserCoupon uc
+            where uc.coupon.id = :couponId
+              and uc.user.role <> com.kmp.Triply.domain.user.entity.Role.DEMO
+            """)
+    long countRealIssuesByCouponId(@Param("couponId") Long couponId);
 
     /** 중복 없는 쿠폰 코드. 유일성 검사가 이 테이블에 있으니 발급 코드 생성도 여기 둔다. */
     default String nextUniqueCouponCode() {

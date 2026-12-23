@@ -74,7 +74,7 @@ public class CouponService {
             throw new CustomException(ErrorCode.COUPON_NOT_ISSUABLE);
         }
         if (coupon.getMaxIssueCount() != null
-                && userCouponRepository.countByCouponId(coupon.getId()) >= coupon.getMaxIssueCount()) {
+                && userCouponRepository.countRealIssuesByCouponId(coupon.getId()) >= coupon.getMaxIssueCount()) {
             throw new CustomException(ErrorCode.COUPON_NOT_ISSUABLE);
         }
     }

@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -32,11 +33,13 @@ public class RankingController {
         return ResponseEntity.ok(ApiResponse.ok(rankingService.getLiveRankings(gameRoomId)));
     }
 
-    @Operation(summary = "코스별 최종 랭킹 조회", description = "코스 기준 종료된 게임의 방별(ROOM)/개인별(PERSONAL) 최종 랭킹을 조회합니다.")
+    @Operation(summary = "코스별 최종 랭킹 조회", description = "코스 기준 종료된 게임의 방별(ROOM)/개인별(PERSONAL) 최종 랭킹을 조회합니다. "
+            + "체험(DEMO) 계정으로 보면 체험 방끼리의 순위가, 그 밖에는 일반 방끼리의 순위가 나옵니다.")
     @GetMapping("/courses/{courseId}")
     public ResponseEntity<ApiResponse<RankingResponse>> getCourseRankings(
+            @AuthenticationPrincipal Long userId,
             @PathVariable Long courseId,
             @RequestParam(defaultValue = "ROOM") RankingMode mode) {
-        return ResponseEntity.ok(ApiResponse.ok(rankingService.getCourseRankings(courseId, mode)));
+        return ResponseEntity.ok(ApiResponse.ok(rankingService.getCourseRankings(courseId, mode, userId)));
     }
 }
