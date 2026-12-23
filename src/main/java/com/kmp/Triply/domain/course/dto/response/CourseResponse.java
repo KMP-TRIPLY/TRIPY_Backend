@@ -26,8 +26,14 @@ public class CourseResponse {
     private IndoorType indoorType;
     private List<CourseTag> tags;
     private boolean isActive;
+    /** 성향 맞춤 점수(0~100). 성향 검사를 한 사용자에게 추천할 때만 채우고, 그 밖에는 null 이다. */
+    private Integer matchScore;
 
     public static CourseResponse from(Course course) {
+        return from(course, null);
+    }
+
+    public static CourseResponse from(Course course, Integer matchScore) {
         return CourseResponse.builder()
                 .id(course.getId())
                 .title(course.getTitle())
@@ -40,6 +46,7 @@ public class CourseResponse {
                 .indoorType(course.getIndoorType())
                 .tags(List.copyOf(course.getTags()))
                 .isActive(course.isActive())
+                .matchScore(matchScore)
                 .build();
     }
 }

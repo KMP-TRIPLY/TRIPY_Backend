@@ -102,7 +102,7 @@ public class RelatedSpotService {
         Map<String, RelatedItem> best = new LinkedHashMap<>();
         items.stream()
                 .filter(i -> large.equals(i.large()))
-                .filter(i -> !excludeNormalized.contains(normalize(i.name())))
+                .filter(i -> !isCourseSpot(normalize(i.name()), excludeNormalized))
                 .sorted(Comparator.comparingInt(RelatedItem::rank))
                 .forEach(i -> best.putIfAbsent(normalize(i.name()), i));
         return best.values().stream()
@@ -200,6 +200,25 @@ public class RelatedSpotService {
                     return !basis.isEmpty() && (basis.startsWith(wanted) || wanted.startsWith(basis));
                 })
                 .toList();
+    }
+
+    /**
+     * 이미 코스에 있는 곳인지. 이름이 조금 달라도 같은 곳으로 본다
+     * (연관 관광지 "무령왕릉" ↔ 코스 스팟 "공주 무령왕릉과 왕릉원"). 두 글자 이하는 우연히 겹치기 쉬워 정확히 같을 때만 본다.
+     */
+    static boolean isCourseSpot(String name, Set<String> courseSpots) {
+        if (name.isEmpty()) {
+            return false;
+        }
+        for (String spot : courseSpots) {
+            if (spot.equals(name)) {
+                return true;
+            }
+            if (name.length() >= 3 && spot.length() >= 3 && (spot.contains(name) || name.contains(spot))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     static String normalize(String s) {

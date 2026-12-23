@@ -87,6 +87,17 @@ class RelatedSpotServiceTest {
     }
 
     @Test
+    void 이름이_조금_달라도_코스에_있는_곳은_뺀다() {
+        Set<String> course = Set.of(RelatedSpotService.normalize("공주 무령왕릉과 왕릉원"), RelatedSpotService.normalize("공산성"));
+
+        assertThat(RelatedSpotService.isCourseSpot(RelatedSpotService.normalize("무령왕릉"), course)).isTrue();
+        assertThat(RelatedSpotService.isCourseSpot(RelatedSpotService.normalize("공산성"), course)).isTrue();
+        assertThat(RelatedSpotService.isCourseSpot(RelatedSpotService.normalize("국립공주박물관"), course)).isFalse();
+        // 두 글자는 우연히 겹치기 쉬워 정확히 같을 때만 뺀다
+        assertThat(RelatedSpotService.isCourseSpot(RelatedSpotService.normalize("공주"), course)).isFalse();
+    }
+
+    @Test
     void 주소로_시군구_코드를_찾는다() {
         assertThat(RelatedSpotService.sigunguCode("충청남도 공주시 웅진로 280")).isEqualTo("44150");
         assertThat(RelatedSpotService.sigunguCode("충청남도 부여군 부여읍 금성로 5")).isEqualTo("44760");

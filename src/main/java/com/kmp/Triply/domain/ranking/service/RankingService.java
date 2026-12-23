@@ -13,13 +13,17 @@ import com.kmp.Triply.domain.ranking.entity.Ranking;
 import com.kmp.Triply.domain.ranking.entity.RankingType;
 import com.kmp.Triply.domain.ranking.repository.RankingRepository;
 import com.kmp.Triply.domain.user.entity.Role;
+import com.kmp.Triply.domain.user.entity.User;
+import com.kmp.Triply.domain.user.repository.UserRepository;
 import com.kmp.Triply.global.exception.CustomException;
 import com.kmp.Triply.global.exception.ErrorCode;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.IntStream;
 
 @Service
@@ -31,6 +35,7 @@ public class RankingService {
     private final CourseRepository courseRepository;
     private final MissionAttemptRepository missionAttemptRepository;
     private final RankingRepository rankingRepository;
+    private final UserRepository userRepository;
 
     /**
      * 방 안 개인 순위. 미션 기록을 그대로 집계하므로 게임이 끝난 뒤에도 같은 값이 나온다 —
@@ -58,31 +63,48 @@ public class RankingService {
     }
 
     public RankingResponse getCourseRankings(Long courseId, RankingMode mode) {
+        return getCourseRankings(courseId, mode, null);
+    }
+
+    /**
+     * 코스 랭킹. 보는 사람이 체험 계정이면 체험 방끼리의 순위를, 아니면(비로그인 포함) 일반 방끼리의 순위를 준다.
+     * 심사위원이 랭킹 화면에서 빈 목록만 보지 않게 하면서, 실제 참가자 순위에는 체험 점수가 섞이지 않는다.
+     */
+    public RankingResponse getCourseRankings(Long courseId, RankingMode mode, Long viewerId) {
         Course course = courseRepository.findById(courseId)
                 .orElseThrow(() -> new CustomException(ErrorCode.COURSE_NOT_FOUND));
+        User viewer = viewerId == null ? null : userRepository.findById(viewerId).orElse(null);
+        Set<Role> hostRoles = rankedHostRoles(viewer);
 
         List<RankingEntryResponse> rankings = switch (mode) {
-            case ROOM -> getCourseRoomRankings(courseId);
-            case PERSONAL -> getCoursePersonalRankings(courseId);
+            case ROOM -> getCourseRoomRankings(courseId, hostRoles);
+            case PERSONAL -> getCoursePersonalRankings(courseId, hostRoles);
         };
 
         return RankingResponse.of(mode, null, course.getId(), course.getTitle(), rankings);
     }
 
-    private List<RankingEntryResponse> getCourseRoomRankings(Long courseId) {
-        List<Ranking> storedRankings = rankingRepository.findCourseRankingsExcludingHostRole(
+    /** 랭킹에 올릴 방의 방장 역할. 방 목록(GameRoomService.visibleHostRoles)과 같은 기준이다. */
+    static Set<Role> rankedHostRoles(User viewer) {
+        return viewer != null && viewer.isDemo()
+                ? EnumSet.of(Role.DEMO)
+                : EnumSet.complementOf(EnumSet.of(Role.DEMO));
+    }
+
+    private List<RankingEntryResponse> getCourseRoomRankings(Long courseId, Set<Role> hostRoles) {
+        List<Ranking> storedRankings = rankingRepository.findCourseRankingsByHostRoles(
                 courseId,
                 RankingType.ROOM,
-                Role.DEMO
+                hostRoles
         );
         return toStoredRankings(storedRankings);
     }
 
-    private List<RankingEntryResponse> getCoursePersonalRankings(Long courseId) {
-        List<Ranking> storedRankings = rankingRepository.findCourseRankingsExcludingHostRole(
+    private List<RankingEntryResponse> getCoursePersonalRankings(Long courseId, Set<Role> hostRoles) {
+        List<Ranking> storedRankings = rankingRepository.findCourseRankingsByHostRoles(
                 courseId,
                 RankingType.PERSONAL,
-                Role.DEMO
+                hostRoles
         );
         return toStoredRankings(storedRankings);
     }

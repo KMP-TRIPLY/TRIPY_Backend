@@ -70,17 +70,20 @@ public class CourseController {
         return ResponseEntity.ok(ApiResponse.ok(courseService.getCourses(regionCode, city, indoorType, tags)));
     }
 
-    @Operation(summary = "날씨로 코스 추천",
-            description = "지금 날씨에 맞는 코스를 추천 순서대로 돌려줍니다. "
+    @Operation(summary = "성향·날씨로 코스 추천",
+            description = "로그인한 사용자가 성향 검사(여행 프로필)를 했다면 성향 맞춤 점수(matchScore, 0~100)가 높은 코스를 앞에 세우고, "
+                    + "점수가 같으면 날씨에 더 맞는 코스가 앞입니다. 성향 검사를 안 했거나 비로그인이면 matchScore 는 null 이고 날씨로만 정렬합니다. "
+                    + "지금 날씨에 맞는 코스를 추천 순서대로 돌려줍니다. "
                     + "RAIN·SNOW·HOT·COLD 면 전부 야외인 코스는 제외하고, 실내 코스와 해당 상황 태그가 붙은 코스를 앞에 세웁니다. "
                     + "CLEAR 면 야외 코스를 앞에 세웁니다. 날씨 조회는 앱이 하고 그 결과만 넘겨주세요.")
     @GetMapping("/recommend")
     public ResponseEntity<ApiResponse<List<CourseResponse>>> recommendCourses(
+            @AuthenticationPrincipal Long userId,
             @Parameter(description = "시도 코드(충남=44)", example = "44")
             @RequestParam(required = false) String regionCode,
             @Parameter(description = "현재 날씨", example = "RAIN")
             @RequestParam WeatherCondition weather) {
-        return ResponseEntity.ok(ApiResponse.ok(courseService.recommendCourses(regionCode, weather)));
+        return ResponseEntity.ok(ApiResponse.ok(courseService.recommendCourses(regionCode, weather, userId)));
     }
 
     @Operation(summary = "코스 지역 목록 조회", description = "활성화된 코스가 있는 지역 코드 목록만 조회합니다.")
