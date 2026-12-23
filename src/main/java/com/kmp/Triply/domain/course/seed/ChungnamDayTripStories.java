@@ -60,7 +60,7 @@ final class ChungnamDayTripStories {
                                                 choice("③", "삼도수군통제영", false),
                                                 choice("④", "훈련도감", false)),
                                         textQuiz("해미읍성의 정문인 남문의 이름은?", "진남문"),
-                                        photo("진남문 현판이 보이도록 팀 전원 인증샷"))),
+                                        photo("진남문 현판이 보이도록 찍기"))),
                         new SpotDef("YONGHYEONRI_MAAE", (short) 2,
                                 "[이동] 내륙 산길로 들어가라. 두 번째 조각은 바위에 새겨진 미소가 지키고 있다. "
                                         + "햇빛의 각도에 따라 표정이 바뀌는 그 얼굴을 직접 확인하라.",
@@ -69,7 +69,7 @@ final class ChungnamDayTripStories {
                                         textQuiz("서산 용현리 마애여래삼존상의 별명은? (다섯 글자)", "백제의 미소"),
                                         oxQuiz("이 마애삼존상은 백제 시대에 만들어진 불상이다", true,
                                                 "6~7세기 백제 후기 작품으로 봅니다."),
-                                        photo("삼존상의 미소를 따라 하는 표정으로 팀 전원 인증샷"))),
+                                        photo("마애삼존상의 미소가 보이도록 찍기"))),
                         new SpotDef("GANWOLAM", (short) 3,
                                 "[이동] 다시 바다 쪽으로. 세 번째 조각은 하루에 두 번만 길이 열리는 작은 암자에 있다. "
                                         + "물때를 놓치면 조각도 놓친다.",
@@ -77,7 +77,7 @@ final class ChungnamDayTripStories {
                                 List.of(
                                         textQuiz("간월암을 창건했다고 전해지는, 조선 건국을 도운 승려는?", "무학대사"),
                                         oxQuiz("간월암은 밀물 때 섬이 되고 썰물 때 걸어서 들어갈 수 있다", true, null),
-                                        photo("간월암과 바닷길이 함께 나오도록 팀 전원 인증샷"))),
+                                        photo("간월암과 바닷길이 함께 나오도록 찍기"))),
                         new SpotDef("KKOTJI_BEACH", (short) 4,
                                 "[최종] 마지막 조각은 노을 그 자체다. 두 개의 바위 사이로 해가 내려앉는 순간, 빛의 조각이 완성된다.",
                                 BigDecimal.valueOf(36.4433), BigDecimal.valueOf(126.3305), 200,
@@ -88,7 +88,7 @@ final class ChungnamDayTripStories {
                                                 choice("③", "촛대바위", false),
                                                 choice("④", "코끼리바위", false)),
                                         textQuiz("꽃지해수욕장이 자리한 태안의 섬 이름은?", "안면도"),
-                                        photo("할미·할아비바위를 배경으로 노을 실루엣 단체샷 — 원정 완료!")))
+                                        photo("할미·할아비바위와 노을이 함께 나오도록 찍기 — 원정 완료!")))
                 ));
     }
 
@@ -115,7 +115,7 @@ final class ChungnamDayTripStories {
                                                 choice("③", "조선 전기", false),
                                                 choice("④", "조선 후기", false)),
                                         textQuiz("수덕사가 자리한 산의 이름은?", "덕숭산"),
-                                        photo("대웅전 앞 계단에서 팀 전원 인증샷"))),
+                                        photo("대웅전과 앞 계단이 함께 나오도록 찍기"))),
                         new SpotDef("YEDANGHO_BRIDGE", (short) 2,
                                 "지도 2조각. 물 위에 놓인 긴 다리를 건너야 한다. 흔들리는 만큼 단서도 흔들린다.",
                                 BigDecimal.valueOf(36.6864), BigDecimal.valueOf(126.7718), 150,
@@ -126,7 +126,7 @@ final class ChungnamDayTripStories {
                                                 choice("②", "402m", true),
                                                 choice("③", "602m", false),
                                                 choice("④", "802m", false)),
-                                        photo("출렁다리 한가운데에서 점프샷"))),
+                                        photo("출렁다리 한가운데에서 호수가 보이도록 찍기"))),
                         new SpotDef("NAMDANGHANG", (short) 3,
                                 "[최종] 지도 3조각. 포구의 상인만 아는 암호가 있다. 제철 해산물의 이름이 곧 암호다.",
                                 BigDecimal.valueOf(36.5316), BigDecimal.valueOf(126.4772), 200,
@@ -137,7 +137,7 @@ final class ChungnamDayTripStories {
                                                 choice("③", "멍게", false),
                                                 choice("④", "가리비", false)),
                                         textQuiz("남당항에서 겨울~초봄에 유명한, 샤브샤브로 먹는 조개는?", "새조개"),
-                                        photo("팀이 함께 먹은 메뉴와 인증샷 — 보물 획득!")))
+                                        photo("팀이 함께 먹은 메뉴 찍기 — 보물 획득!")))
                 ));
     }
 
@@ -163,7 +163,7 @@ final class ChungnamDayTripStories {
                                                 choice("③", "포도청", false),
                                                 choice("④", "봉수군", false)),
                                         textQuiz("충청수영성에 남아 있는 아치형 성문의 이름은?", "망화문"),
-                                        photo("성곽 위에서 천수만이 보이는 방향으로 팀 전원 인증샷"))),
+                                        photo("성곽 위에서 천수만이 보이는 방향으로 찍기"))),
                         new SpotDef("DAECHEON_BEACH", (short) 2,
                                 "두 번째 열쇠. 여름이면 온 거리가 진흙으로 뒤덮이는 해변이다. 진흙 속에 단서가 있다.",
                                 BigDecimal.valueOf(36.3097), BigDecimal.valueOf(126.5133), 200,
@@ -174,7 +174,7 @@ final class ChungnamDayTripStories {
                                                 choice("③", "대천물총축제", false),
                                                 choice("④", "서해모래축제", false)),
                                         oxQuiz("보령머드축제의 머드는 보령 앞바다 갯벌에서 채취한 진흙으로 만든다", true, null),
-                                        photo("머드광장 조형물 앞에서 팀 전원 인증샷"))),
+                                        photo("머드광장 조형물이 보이도록 찍기"))),
                         new SpotDef("MUCHANGPO", (short) 3,
                                 "[최종] 마지막 열쇠. 바다가 갈라지는 시각에 맞춰 도착했는가? 그 길 위에서 임무를 끝낸다.",
                                 BigDecimal.valueOf(36.2461), BigDecimal.valueOf(126.5238), 200,
@@ -182,7 +182,7 @@ final class ChungnamDayTripStories {
                                         textQuiz("바닷물이 빠지며 길이 드러나게 만드는, 밀물과 썰물의 높이 차를 뜻하는 말은?",
                                                 "조수간만의 차"),
                                         oxQuiz("무창포는 '신비의 바닷길'로 알려진 대표적인 해수욕장이다", true, null),
-                                        photo("바닷길(또는 석대도) 방향을 배경으로 단체샷 — 임무 완료!")))
+                                        photo("바닷길(또는 석대도) 방향의 바다 찍기 — 임무 완료!")))
                 ));
     }
 
@@ -208,7 +208,7 @@ final class ChungnamDayTripStories {
                                                 choice("③", "1995년", false),
                                                 choice("④", "2005년", false)),
                                         textQuiz("독립기념관의 중심 건물로, 겨레의 얼을 상징하는 대형 전시관의 이름은?", "겨레의 집"),
-                                        photo("겨레의 집을 배경으로 팀 전원 인증샷"))),
+                                        photo("겨레의 집 전경 찍기"))),
                         new SpotDef("HYEONCHUNGSA", (short) 2,
                                 "[이동] 두 번째 조각은 충무공을 모신 사당에 있다. 그가 무과에 급제하기 전까지 살았던 땅이다.",
                                 BigDecimal.valueOf(36.7920), BigDecimal.valueOf(126.9964), 200,
@@ -219,14 +219,14 @@ final class ChungnamDayTripStories {
                                                 choice("③", "강감찬", false),
                                                 choice("④", "권율", false)),
                                         textQuiz("이순신 장군이 임진왜란 7년을 기록한 일기의 이름은?", "난중일기"),
-                                        photo("본전 앞에서 팀 전원 인증샷"))),
+                                        photo("본전 건물이 보이도록 찍기"))),
                         new SpotDef("OEAM_VILLAGE", (short) 3,
                                 "[최종] 마지막 조각은 돌담 사이에 있다. 수백 년간 사람이 살아온 마을에서 기억을 완성하라.",
                                 BigDecimal.valueOf(36.7346), BigDecimal.valueOf(126.9399), 200,
                                 List.of(
                                         oxQuiz("외암마을은 지금도 주민이 살고 있는 민속마을이다", true, null),
                                         textQuiz("외암마을 뒤편에 솟아 마을의 배경이 되는 산의 이름은?", "설화산"),
-                                        photo("돌담길에서 팀 전원 인증샷 — 기억 복원 완료!")))
+                                        photo("돌담길 풍경 찍기 — 기억 복원 완료!")))
                 ));
     }
 
@@ -253,7 +253,7 @@ final class ChungnamDayTripStories {
                                                 choice("③", "사비", false),
                                                 choice("④", "국내성", false)),
                                         oxQuiz("공산성은 조선시대에 돌로 다시 쌓은 구간이 있다", true, null),
-                                        photo("성벽 위에서 금강이 보이는 방향으로 팀 전원 인증샷"))),
+                                        photo("성벽 위에서 금강이 보이는 방향으로 찍기"))),
                         new SpotDef("MURYEONG_TOMB", (short) 2,
                                 "[이동] 두 번째로 숨긴 것은 무덤 안에 있다. 도굴되지 않은 채 발견되어 백제사를 통째로 바꾼 왕릉이다.",
                                 BigDecimal.valueOf(36.4620), BigDecimal.valueOf(127.1145), 150, true,
@@ -264,14 +264,14 @@ final class ChungnamDayTripStories {
                                                 choice("③", "1985년", false),
                                                 choice("④", "1999년", false)),
                                         textQuiz("무령왕릉 입구에서 무덤을 지키던, 돌로 만든 상상의 동물 이름은?", "진묘수"),
-                                        photo("왕릉원 능선을 배경으로 팀 전원 인증샷"))),
+                                        photo("왕릉원 능선 찍기"))),
                         new SpotDef("MAGOKSA", (short) 3,
                                 "[최종] 마지막은 속세를 떠난 자리에 있다. 산과 물이 태극처럼 감아 도는 천년 고찰에서 하루를 끝낸다.",
                                 BigDecimal.valueOf(36.5405), BigDecimal.valueOf(127.0132), 200,
                                 List.of(
                                         textQuiz("마곡사에서 김구 선생이 은거할 당시 사용한 법명은?", "원종"),
                                         oxQuiz("마곡사는 유네스코 세계유산 '산사, 한국의 산지승원'에 포함된다", true, null),
-                                        photo("대웅보전 현판 앞에서 팀 전원 인증샷 — 왕의 하루 완료!")))
+                                        photo("대웅보전 현판이 보이도록 찍기 — 왕의 하루 완료!")))
                 ));
     }
 
@@ -297,7 +297,7 @@ final class ChungnamDayTripStories {
                                                 choice("③", "신흥사", false),
                                                 choice("④", "부석사", false)),
                                         textQuiz("고란사 뒤 바위틈에서 자라는 것으로 유명한 희귀 식물의 이름은?", "고란초"),
-                                        photo("낙화암 백화정에서 백마강을 배경으로 팀 전원 인증샷"))),
+                                        photo("낙화암 백화정에서 백마강이 보이도록 찍기"))),
                         new SpotDef("BAEKJE_CULTURE_LAND", (short) 2,
                                 "[이동] 강을 건너면 사라진 왕궁이 다시 세워져 있다. 기록만 남은 건물이 실제 크기로 서 있는 곳이다.",
                                 BigDecimal.valueOf(36.3151), BigDecimal.valueOf(126.8905), 250,
@@ -308,7 +308,7 @@ final class ChungnamDayTripStories {
                                                 choice("③", "사비", true),
                                                 choice("④", "위례", false)),
                                         oxQuiz("백제문화단지의 능사 5층 목탑은 발굴 조사 결과를 바탕으로 재현했다", true, null),
-                                        photo("능사 5층 목탑 앞에서 팀 전원 인증샷"))),
+                                        photo("능사 5층 목탑이 보이도록 찍기"))),
                         new SpotDef("GUNGNAMJI", (short) 3,
                                 "[최종] 마지막은 왕궁의 정원이다. 연꽃이 덮인 연못 한가운데 섬에서 하루를 끝낸다.",
                                 BigDecimal.valueOf(36.2681), BigDecimal.valueOf(126.9209), 200,
@@ -319,7 +319,7 @@ final class ChungnamDayTripStories {
                                                 choice("③", "왕궁정원", false),
                                                 choice("④", "인공섬", false)),
                                         textQuiz("궁남지 인공섬 위에 세워진 정자의 이름은?", "포룡정"),
-                                        photo("포룡정 다리 위에서 연못을 배경으로 단체샷 — 사비의 하루 완료!")))
+                                        photo("포룡정 다리 위에서 연못 풍경 찍기 — 사비의 하루 완료!")))
                 ));
     }
 
@@ -347,7 +347,7 @@ final class ChungnamDayTripStories {
                                                 choice("③", "5개", true),
                                                 choice("④", "7개", false)),
                                         textQuiz("국립생태원이 있는 충남의 시·군은?", "서천군"),
-                                        photo("에코리움 온실 안에서 팀 전원 인증샷"))),
+                                        photo("에코리움 온실 안 식물 찍기"))),
                         new SpotDef("JANGHANG_SKYWALK", (short) 2,
                                 "[최종] 탐사 2구역. 숲을 아래로 두고 걷는다. 전망대 끝에서 서해를 보면 탐사가 끝난다.",
                                 BigDecimal.valueOf(36.0030), BigDecimal.valueOf(126.6857), 150,
@@ -358,7 +358,7 @@ final class ChungnamDayTripStories {
                                                 choice("③", "대나무", false),
                                                 choice("④", "자작나무", false)),
                                         oxQuiz("장항스카이워크는 소나무 숲 위를 걸어서 지나가는 구조물이다", true, null),
-                                        photo("전망대에서 서해를 배경으로 단체샷 — 탐사 완료!")))
+                                        photo("전망대에서 서해 풍경 찍기 — 탐사 완료!")))
                 ));
     }
 }

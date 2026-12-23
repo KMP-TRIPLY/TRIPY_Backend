@@ -63,7 +63,8 @@ class PhotoVerificationServiceTest {
                 .missionType(MissionType.PHOTO).question("현판이 보이도록 찍기").build();
 
         assertThat(PhotoVerificationService.question(mission, true))
-                .contains("현판이 보이도록 찍기", "한국관광공사 공식 사진", "떨어뜨리지 마라");
+                .contains("현판이 보이도록 찍기", "한국관광공사 공식 사진", "떨어뜨리지 마라", "로고", "사람이 없다는 이유로도")
+                .doesNotContain("사람이 없으면 passed=false");
         // 사용자가 올린 사진에는 인터넷 이미지 거부 규칙이 그대로 살아 있어야 한다.
         assertThat(PhotoVerificationService.question(mission, false))
                 .contains("현판이 보이도록 찍기")

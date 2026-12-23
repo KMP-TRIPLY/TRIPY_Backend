@@ -191,7 +191,7 @@ public class CourseSeedService {
                                                 choice("②", "고구려의 침입", true),
                                                 choice("③", "신라와의 동맹", false),
                                                 choice("④", "당나라 요청", false)),
-                                        photo("성벽 위에서 금강이 보이는 방향으로 팀 전원 인증샷"))),
+                                        photo("성벽 위에서 금강이 보이는 방향으로 찍기"))),
                         new SpotDef("MAGOKSA", (short) 2,
                                 "다음 단서: 강을 따라 내려가면 왕의 흔적이 있다. 인장을 숨긴 자는 속세를 떠나 이 사찰로 향했다. "
                                         + "대웅보전의 비밀 속에 두 번째 단서가 있다.",
@@ -199,7 +199,7 @@ public class CourseSeedService {
                                 List.of(
                                         textQuiz("마곡사에서 김구 선생이 은거할 당시 사용한 법명은?", "원종"),
                                         oxQuiz("마곡사는 유네스코 세계문화유산에 등재되어 있다", true, null),
-                                        photo("대웅보전 현판 앞에서 팀 전원 인증샷"))),
+                                        photo("대웅보전 현판이 보이도록 찍기"))),
                         new SpotDef("JEONGNIMSAJI", (short) 3,
                                 "다음 단서: 왕의 무덤으로 향하라. 인장은 백제 멸망의 현장 근처에 숨겨졌다. "
                                         + "당나라 장수가 승전을 새긴 석탑에서 세 번째 단서를 찾아라. (정림사지 5층석탑 반경 20m 이내 진입)",
@@ -220,7 +220,7 @@ public class CourseSeedService {
                                                 choice("②", "인공연못", true),
                                                 choice("③", "왕궁정원", false),
                                                 choice("④", "인공섬", false)),
-                                        photo("포룡정 다리 위에서 연꽃 배경으로 팀 전원 인증샷 — 인장을 찾았다!")))
+                                        photo("포룡정 다리 위에서 연꽃 찍기 — 인장을 찾았다!")))
                 ));
     }
 
@@ -241,7 +241,7 @@ public class CourseSeedService {
                                 List.of(
                                         oxQuiz("공산성은 백제 시대 흙으로만 쌓은 토성이었다", true,
                                                 "조선시대에 석성으로 개축되었습니다."),
-                                        photo("공산성 성문 앞에서 원혼을 달래는 듯한 포즈로 팀 인증샷"))),
+                                        photo("공산성 성문 찍기"))),
                         new SpotDef("MAGOKSA", (short) 2,
                                 "다음 단서: 원혼은 승려가 머물던 곳으로 향한다. 원혼이 이끄는 곳은 천년 고찰. "
                                         + "'내 왕국이 무너질 때 이곳의 승려들은 무엇을 했는가?'",
@@ -253,7 +253,7 @@ public class CourseSeedService {
                                                 choice("③", "고려", false),
                                                 choice("④", "조선", false)),
                                         textQuiz("마곡사 경내를 흐르는 하천 이름은?", "마곡천"),
-                                        photo("마곡사 연못 앞에서 원혼에게 묵념하는 포즈로 팀 인증샷"))),
+                                        photo("마곡사 연못 찍기"))),
                         new SpotDef("JEONGNIMSAJI", (short) 3,
                                 "다음 단서: 멸망의 현장으로 가라. 원혼이 가장 슬퍼하는 곳. "
                                         + "'당나라 장수가 내 나라 멸망을 이 탑에 새겼다. 그 치욕의 기록을 찾아라.' "
@@ -271,7 +271,7 @@ public class CourseSeedService {
                                 BigDecimal.valueOf(36.2681), BigDecimal.valueOf(126.9209), 200,
                                 List.of(
                                         textQuiz("삼국유사에서 궁남지와 관련된 왕은 누구인가?", "무왕"),
-                                        photo("궁남지 포룡정에서 원혼을 해방시키는 듯한 포즈로 팀 인증샷")))
+                                        photo("궁남지 포룡정 찍기")))
                 ));
     }
 
@@ -295,7 +295,7 @@ public class CourseSeedService {
                                                 choice("②", "계백", false),
                                                 choice("③", "성충", false),
                                                 choice("④", "흥수", false)),
-                                        photo("성벽 위에서 망을 보는 척 팀 전원 작전 포즈 인증샷"))),
+                                        photo("성벽 위에서 성 밖 풍경 찍기"))),
                         new SpotDef("MAGOKSA", (short) 2,
                                 "다음 단서: 아군이 은거한 사찰로 이동하라. 작전 2구역: 부흥군이 군사를 숨기고 보급품을 저장했던 사찰. "
                                         + "은닉된 보급품의 수량 암호를 해독하라.",
@@ -303,7 +303,7 @@ public class CourseSeedService {
                                 List.of(
                                         oxQuiz("마곡사는 6.25 전쟁 당시 피해를 입지 않은 사찰이다", true, null),
                                         textQuiz("마곡사 대광보전 앞 석등은 몇 층 구조인가?", "4층"),
-                                        photo("마곡사 일주문 앞에서 부흥군 입성 포즈로 팀 인증샷"))),
+                                        photo("마곡사 일주문 찍기"))),
                         new SpotDef("JEONGNIMSAJI", (short) 3,
                                 "다음 단서: 멸망의 현장에서 결의를 다져라. 작전 3구역: 나당연합군이 승전을 새긴 치욕의 탑 앞에서 "
                                         + "부흥의 결의를 다져라. 적의 전략을 역으로 이용하라. (정림사지 5층석탑 반경 20m 이내 진입)",
@@ -314,7 +314,7 @@ public class CourseSeedService {
                                                 choice("②", "백강 전투", true),
                                                 choice("③", "매소성 전투", false),
                                                 choice("④", "기벌포 전투", false)),
-                                        photo("석탑 앞에서 부흥군의 결의를 다지는 포즈로 팀 인증샷"))),
+                                        photo("석탑 전체가 보이도록 찍기"))),
                         new SpotDef("GUNGNAMJI", (short) 4,
                                 "다음 단서: 최후의 비밀 무기고는 왕궁 연못 근처에 있다. 최종 작전: 비밀 무기고의 마지막 암호는 "
                                         + "이 연못의 역사 속에 있다. 암호를 해독하고 작전을 완수하라!",
@@ -326,7 +326,7 @@ public class CourseSeedService {
                                                 choice("③", "660년", false),
                                                 choice("④", "678년", false)),
                                         textQuiz("궁남지 인공섬 위에 세워진 정자 이름은?", "포룡정"),
-                                        photo("포룡정 앞에서 작전 완수 승리 포즈로 팀 전원 인증샷")))
+                                        photo("포룡정 찍기 — 작전 완수!")))
                 ));
     }
 }
