@@ -50,7 +50,8 @@ public enum ErrorCode {
     INVALID_GAME_ROOM_STATUS(HttpStatus.BAD_REQUEST, "현재 게임 방 상태에서 수행할 수 없는 요청입니다."),
     ROOM_CAPACITY_EXCEEDED(HttpStatus.CONFLICT, "게임 방 정원이 초과되었습니다."),
     ROOM_CAPACITY_BELOW_MEMBERS(HttpStatus.CONFLICT, "정원을 현재 인원보다 작게 줄일 수 없습니다."),
-    INVALID_GAME_ROOM_PASSWORD(HttpStatus.UNAUTHORIZED, "게임 방 비밀번호가 일치하지 않습니다."),
+    // 401 은 프론트가 "로그인 만료"로 보고 토큰 재발급·로그아웃을 한다. 비밀번호 불일치는 로그인 문제가 아니므로 403 이다.
+    INVALID_GAME_ROOM_PASSWORD(HttpStatus.FORBIDDEN, "게임 방 비밀번호가 일치하지 않습니다."),
     GAME_ROOM_ACCESS_DENIED(HttpStatus.FORBIDDEN, "게임 방에 대한 권한이 없습니다."),
     LEFT_ROOM_CANNOT_REJOIN(HttpStatus.CONFLICT, "하차한 게임 방에는 다시 참여할 수 없습니다."),
     ALREADY_PLAYING(HttpStatus.CONFLICT, "진행 중인 게임이 있어 새 방을 만들 수 없습니다. 하던 게임을 끝내거나 나간 뒤에 만들어주세요."),
