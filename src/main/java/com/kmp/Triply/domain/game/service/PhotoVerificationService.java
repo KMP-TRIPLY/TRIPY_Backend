@@ -62,6 +62,29 @@ public class PhotoVerificationService {
             reason 은 한 문장으로 쓴다.
             """;
 
+    /**
+     * 체험 계정의 예시 사진용. 예시 사진은 관광공사가 찍은 그 장소의 사진이라 미션의 세부 대상(전시관 내부, 현판 등)이
+     * 없는 경우가 대부분이다. 미션 문구를 함께 주면 모델이 장소 판정 지시보다 미션 문구를 따라 거의 다 떨어뜨렸다.
+     * 그래서 예시 사진은 미션 문구 없이 "이 장소를 찍은 사진인가" 만 판정한다. 다른 장소 사진이면 여전히 떨어진다.
+     */
+    private static final String SAMPLE_SYSTEM_PROMPT = """
+            너는 여행 게임의 장소 확인 심판이다. 받은 사진이 알려 준 관광지를 찍은 사진인지 판정한다.
+
+            이 사진은 현장에 갈 수 없는 체험 사용자를 위한 한국관광공사 사진이다. 공식·홍보 사진이거나,
+            로고·워터마크가 있거나, 인터넷 이미지처럼 보이거나, 사람이 없다는 이유로는 절대 떨어뜨리지 않는다.
+
+            먼저 사진에 보이는 것만 observed 에 적는다.
+            그 다음 판정한다.
+              - 그 관광지의 건물·성곽·탑·전시물·정원·산책로·풍경 등 그곳에서 볼 만한 모습이면 passed=true 다.
+                관광지의 일부(입구, 부속 건물, 주변 길)만 찍혀도 그곳으로 보이면 통과다.
+              - 전혀 다른 종류의 장소(예: 사찰이라는데 해변, 박물관이라는데 식당 음식)이거나,
+                아무것도 알아볼 수 없는 사진이면 passed=false 다.
+            애매하면 통과시킨다.
+
+            confidence 는 "이 관광지를 찍은 사진이다" 에 대한 확신이다. 거부할 때는 0.3 이하를 준다.
+            reason 은 한 문장으로, 사진에서 무엇이 보여서 그 장소라고(또는 아니라고) 판단했는지 쓴다.
+            """;
+
     /** 모델이 말을 붙이거나 필드를 빠뜨리지 못하게 응답 형식을 스키마로 고정한다. */
     private static final Map<String, Object> RESPONSE_FORMAT = Map.of(
             "type", "json_schema",
@@ -140,7 +163,7 @@ public class PhotoVerificationService {
                 "max_completion_tokens", 2000,
                 "response_format", RESPONSE_FORMAT,
                 "messages", List.of(
-                        Map.of("role", "system", "content", SYSTEM_PROMPT),
+                        Map.of("role", "system", "content", sample ? SAMPLE_SYSTEM_PROMPT : SYSTEM_PROMPT),
                         Map.of("role", "user", "content", List.of(
                                 Map.of("type", "text", "text", question(mission, sample)),
                                 Map.of("type", "image_url", "image_url", Map.of(
@@ -173,20 +196,11 @@ public class PhotoVerificationService {
         String place = spot.getTourismSpot() != null ? spot.getTourismSpot().getName() : "해당 스팟";
         String task = mission.getQuestion() == null ? "사진 인증" : mission.getQuestion();
         if (sample) {
-            // 예시 사진은 관광공사가 고른 그 장소의 대표 사진 한 장이라, 미션의 세부 대상(현판, 특정 방향,
-            // 전시실 안 등)이 찍혀 있지 않은 경우가 많다. 그래서 예시 사진은 "이 장소를 찍은 사진인가"로 판정한다.
-            // 다른 장소나 무관한 사진이면 여전히 떨어진다 — 심사위원에게 AI 가 사진을 실제로 읽는 것을 보여주려는 것이다.
+            // 예시 사진은 SAMPLE_SYSTEM_PROMPT 로 "이 관광지를 찍은 사진인가" 만 본다. 미션 문구는 넣지 않는다.
             return """
-                    장소: %s
-                    (참고 — 실제 미션: %s)
-                    이 사진은 현장에 갈 수 없는 체험 사용자를 위한 이 장소의 한국관광공사 대표 사진이다.
-                    대표 사진 한 장이라 미션의 세부 대상(현판, 특정 방향, 실내 등)은 찍혀 있지 않을 수 있다.
-                    그러니 이 사진에서는 미션 세부 대상 대신, 사진이 위 장소를 찍은 사진으로 보이는지만 판정해라.
-                    그 장소의 건물·풍경·시설·전시물로 보이면 통과다. 다른 장소이거나 장소와 무관한 사진이면 불통과다.
-                    공식·홍보 사진이거나, 관광공사 로고·워터마크가 있거나, 인터넷 이미지처럼 보이거나,
-                    사람이 없다는 이유로는 절대 떨어뜨리지 마라.
-                    reason 에는 사진에서 무엇이 보여서 그 장소라고(또는 아니라고) 판단했는지 한 문장으로 적어라.
-                    """.formatted(place, task);
+                    관광지: %s
+                    이 한국관광공사 사진이 위 관광지를 찍은 사진으로 보이는지 판정해라.
+                    """.formatted(place);
         }
         return """
                 미션: %s

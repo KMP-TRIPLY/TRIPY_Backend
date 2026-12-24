@@ -62,9 +62,10 @@ class PhotoVerificationServiceTest {
                 .courseSpot(CourseSpot.builder().build())
                 .missionType(MissionType.PHOTO).question("현판이 보이도록 찍기").build();
 
+        // 예시 사진은 미션 문구 없이 장소만 본다 — 미션 문구를 주면 모델이 세부 대상이 없다며 떨어뜨린다.
         assertThat(PhotoVerificationService.question(mission, true))
-                .contains("현판이 보이도록 찍기", "한국관광공사 대표 사진", "장소를 찍은 사진으로 보이는지", "로고", "사람이 없다는 이유")
-                .doesNotContain("사람이 없으면 passed=false");
+                .contains("관광지:", "한국관광공사 사진", "찍은 사진으로 보이는지")
+                .doesNotContain("현판이 보이도록 찍기");
         // 사용자가 올린 사진에는 인터넷 이미지 거부 규칙이 그대로 살아 있어야 한다.
         assertThat(PhotoVerificationService.question(mission, false))
                 .contains("현판이 보이도록 찍기")
