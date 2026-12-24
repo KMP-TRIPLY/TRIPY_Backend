@@ -8,6 +8,7 @@ import com.kmp.Triply.domain.game.dto.response.MissionSubmitResponse;
 import com.kmp.Triply.domain.game.dto.response.PlayMissionResponse;
 import com.kmp.Triply.domain.game.dto.response.SpotArriveResponse;
 import com.kmp.Triply.domain.game.dto.response.RoomProgressResponse;
+import com.kmp.Triply.domain.game.dto.response.SamplePhotosResponse;
 import com.kmp.Triply.domain.game.service.GamePlayService;
 import com.kmp.Triply.domain.game.service.MissionPhotoReader;
 import com.kmp.Triply.domain.game.service.SamplePhotoService;
@@ -41,16 +42,31 @@ public class GamePlayController {
     private final MissionPhotoReader missionPhotoReader;
     private final SamplePhotoService samplePhotoService;
 
+    @Operation(summary = "예시 사진 후보 조회 (체험 계정 전용)",
+            description = "이 미션에 낼 수 있는 한국관광공사 사진을 최대 6장 돌려줍니다. "
+                    + "그 장소의 대표 사진, 추가 사진(detailImage2), 이름으로 시작하는 하위 명소 사진 순입니다. "
+                    + "화면에 보여주고 심사위원이 고른 사진의 url 을 예시 사진 제출의 imageUrl 로 넘기세요. "
+                    + "제출과 같은 조건(체험 계정, 도착한 스팟의 사진 미션)에서만 조회됩니다.")
+    @GetMapping("/missions/{missionId}/photo/samples")
+    public ResponseEntity<ApiResponse<SamplePhotosResponse>> getSamplePhotos(
+            @AuthenticationPrincipal Long userId,
+            @PathVariable Long missionId,
+            @RequestParam Long roomId) {
+        return ResponseEntity.ok(ApiResponse.ok(samplePhotoService.candidates(userId, missionId, roomId)));
+    }
+
     @Operation(summary = "예시 사진으로 사진 미션 제출 (체험 계정 전용)",
-            description = "현장에 갈 수 없는 심사위원용입니다. 그 스팟의 한국관광공사 대표 사진을 서버가 받아와 "
-                    + "일반 사진 제출과 똑같이 AI 판정합니다. 대표 사진이 아직 없으면 관광공사에서 이름·좌표로 찾아 저장합니다. "
+            description = "현장에 갈 수 없는 심사위원용입니다. 고른 한국관광공사 사진(imageUrl)을 서버가 받아와 "
+                    + "AI 판정합니다. 예시 사진은 그 장소를 찍은 사진인지로 판정합니다. "
+                    + "imageUrl 은 예시 사진 후보 조회 결과에 있는 주소만 받고(아니면 400), 비우면 후보의 첫 장을 씁니다. "
                     + "체험(DEMO)·관리자 계정만 쓸 수 있고, 관광공사에도 사진이 없으면 404 입니다.")
     @PostMapping("/missions/{missionId}/photo/sample")
     public ResponseEntity<ApiResponse<MissionSubmitResponse>> submitSamplePhoto(
             @AuthenticationPrincipal Long userId,
             @PathVariable Long missionId,
-            @RequestParam Long roomId) {
-        return ResponseEntity.ok(ApiResponse.ok(samplePhotoService.submit(userId, missionId, roomId)));
+            @RequestParam Long roomId,
+            @RequestParam(required = false) String imageUrl) {
+        return ResponseEntity.ok(ApiResponse.ok(samplePhotoService.submit(userId, missionId, roomId, imageUrl)));
     }
 
     @Operation(summary = "사진 인증 미션 제출",

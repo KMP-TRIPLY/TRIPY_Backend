@@ -25,12 +25,17 @@ import org.springframework.util.StringUtils;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import java.math.BigDecimal;
+import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 @Slf4j
 @Service
@@ -61,6 +66,14 @@ public class TourismApiService {
     private static final int IMAGE_LOOKUP_PER_REQUEST = 5;
     // 접두 일치를 허용할 최소 이름 길이. 짧으면 아무 데나 걸린다.
     private static final int MIN_PREFIX_MATCH_LENGTH = 3;
+    /** 예시 사진 후보 최대 장수. 심사위원이 한 화면에서 고를 수 있을 만큼만. */
+    private static final int SAMPLE_PHOTO_MAX = 6;
+    /** 본 항목의 추가 사진(detailImage2)은 이만큼만 쓴다. 하위 명소 사진이 들어갈 자리를 남긴다. */
+    private static final int SAMPLE_DETAIL_IMAGES_MAX = 4;
+    /** 관광지(12)·문화시설(14)만 예시 사진으로 쓴다. 식당·숙소·캠핑장 사진이 섞이지 않게 한다. */
+    private static final Set<String> SAMPLE_CONTENT_TYPES = Set.of("12", "14");
+    /** "공주 공산성" 처럼 앞에 지역명이 붙은 본 항목을 같은 곳으로 볼 때 허용하는 앞 글자 수 */
+    private static final int MAIN_PLACE_PREFIX_SLACK = 3;
 
     // 명소 추천에서 뺄 것들. 자세한 근거는 isRecommendable() 참고.
     private static final Set<String> EXCLUDED_CATEGORIES = Set.of("숙박");
@@ -75,6 +88,7 @@ public class TourismApiService {
     private final TourismSpotRepository tourismSpotRepository;
     private final ObjectMapper objectMapper;
     private final RestClient restClient;
+    private final Map<String, CachedSamplePhotos> samplePhotoCache = new ConcurrentHashMap<>();
 
     @Value("${tourism.api.key}")
     private String apiKey;
@@ -193,6 +207,121 @@ public class TourismApiService {
         }
     }
 
+    /** 예시 사진 한 장. title 은 관광공사 항목 이름이다 ("공산성 쌍수정"). */
+    public record SamplePhoto(String url, String title) {
+    }
+
+    private record CachedSamplePhotos(List<SamplePhoto> photos, Instant fetchedAt) {
+    }
+
+    /**
+     * 체험 계정의 "예시 사진으로 제출" 후보. 대표 사진 한 장만으로는 미션 대상(전시관 내부, 현판 등)이
+     * 안 찍혀 있는 경우가 많아, 관광공사 사진을 여러 장 모은다.
+     *
+     * <p>순서: 이름이 같은 본 항목의 대표 사진 → 그 항목의 추가 사진(detailImage2)
+     * → 이름으로 시작하는 하위 명소의 사진("공산성 쌍수정") → 지금 저장된 대표 사진.
+     * 관광지·문화시설 항목만 쓰고, 같은 주소는 한 번만 넣는다. 최대 {@value #SAMPLE_PHOTO_MAX} 장.
+     * 실패하면 빈 목록이다 — 그때는 호출하는 쪽이 저장된 대표 사진으로 돌아간다.
+     */
+    public List<SamplePhoto> findSamplePhotos(String openApiContentId) {
+        TourismSpot spot = tourismSpotRepository.findByOpenApiContentId(openApiContentId).orElse(null);
+        if (spot == null || !StringUtils.hasText(spot.getName())) {
+            return List.of();
+        }
+        CachedSamplePhotos cached = samplePhotoCache.get(openApiContentId);
+        Duration ttl = Duration.ofHours(Math.max(1, cacheHours));
+        if (cached != null && cached.fetchedAt().plus(ttl).isAfter(Instant.now())) {
+            return cached.photos();
+        }
+        List<SamplePhoto> photos = collectSamplePhotos(spot);
+        if (!photos.isEmpty()) {
+            samplePhotoCache.put(openApiContentId, new CachedSamplePhotos(photos, Instant.now()));
+        }
+        return photos;
+    }
+
+    private List<SamplePhoto> collectSamplePhotos(TourismSpot spot) {
+        List<JsonNode> nearby = List.of();
+        if (spot.getLng() != null && spot.getLat() != null) {
+            try {
+                nearby = parseItemNodes(callLocationBasedList(
+                        spot.getLng(), spot.getLat(), IMAGE_SEARCH_RADIUS_METERS, null, 1, IMAGE_SEARCH_ROWS));
+            } catch (Exception e) {
+                log.warn("예시 사진 후보 조회 실패. name={}", spot.getName(), e);
+            }
+        }
+        Map<String, SamplePhoto> photos = new LinkedHashMap<>();
+        String name = spot.getName();
+        for (JsonNode item : nearby) {
+            String title = item.path("title").asText("");
+            if (!SAMPLE_CONTENT_TYPES.contains(item.path("contenttypeid").asText("")) || !isMainPlace(title, name)) {
+                continue;
+            }
+            addSamplePhoto(photos, item.path("firstimage").asText(""), title);
+            fetchDetailImages(item.path("contentid").asText("")).stream()
+                    .limit(SAMPLE_DETAIL_IMAGES_MAX)
+                    .forEach(url -> addSamplePhoto(photos, url, title));
+        }
+        for (JsonNode item : nearby) {
+            String title = item.path("title").asText("");
+            if (SAMPLE_CONTENT_TYPES.contains(item.path("contenttypeid").asText(""))
+                    && !isMainPlace(title, name) && isPrefixMatch(normalizeSpotName(name), normalizeSpotName(title))) {
+                addSamplePhoto(photos, item.path("firstimage").asText(""), title);
+            }
+        }
+        addSamplePhoto(photos, spot.getThumbnailUrl(), name);
+        return photos.values().stream().limit(SAMPLE_PHOTO_MAX).toList();
+    }
+
+    private static void addSamplePhoto(Map<String, SamplePhoto> photos, String url, String title) {
+        if (StringUtils.hasText(url) && !photos.containsKey(url)) {
+            photos.put(url, new SamplePhoto(url, title));
+        }
+    }
+
+    /**
+     * 관광공사 항목이 스팟 "그 자체"인가. 이름이 같거나, 앞에 지역명만 붙은 경우("공주 공산성 [유네스코 세계유산]")다.
+     * 이름 뒤에 다른 말이 붙은 하위 명소("공산성 쌍수정")나 다른 장소("공산성본가")는 아니다.
+     */
+    static boolean isMainPlace(String title, String spotName) {
+        String wanted = normalizeSpotName(spotName);
+        String candidate = normalizeSpotName(title);
+        if (wanted.isEmpty()) {
+            return false;
+        }
+        return candidate.equals(wanted)
+                || wanted.length() >= MIN_PREFIX_MATCH_LENGTH
+                && candidate.endsWith(wanted)
+                && candidate.length() - wanted.length() <= MAIN_PLACE_PREFIX_SLACK;
+    }
+
+    /** 관광공사 항목의 추가 사진(detailImage2) 원본 주소들. 실패하면 빈 목록. */
+    private List<String> fetchDetailImages(String contentId) {
+        if (!StringUtils.hasText(contentId)) {
+            return List.of();
+        }
+        try {
+            String uri = UriComponentsBuilder.fromUriString(korServiceBaseUrl + "/detailImage2")
+                    .queryParam("serviceKey", apiKey)
+                    .queryParam("MobileOS", "ETC")
+                    .queryParam("MobileApp", "Triply")
+                    .queryParam("_type", "json")
+                    .queryParam("contentId", contentId)
+                    .queryParam("imageYN", "Y")
+                    .queryParam("numOfRows", 20)
+                    .queryParam("pageNo", 1)
+                    .build(true).toUriString();
+            String rawJson = restClient.get().uri(uri).retrieve().body(String.class);
+            return parseItemNodes(rawJson).stream()
+                    .map(item -> item.path("originimgurl").asText(""))
+                    .filter(StringUtils::hasText)
+                    .toList();
+        } catch (Exception e) {
+            log.warn("관광공사 추가 사진 조회 실패. contentId={}", contentId, e);
+            return List.of();
+        }
+    }
+
     /** 관광사진 응답에서 제목이 스팟 이름으로 시작하는 첫 사진 */
     static String pickGalleryPhoto(List<JsonNode> items, String spotName) {
         String wanted = normalizeSpotName(spotName);
@@ -227,18 +356,31 @@ public class TourismApiService {
         String rawJson = callLocationBasedList(lng, lat, IMAGE_SEARCH_RADIUS_METERS, null, 1, IMAGE_SEARCH_ROWS);
         String wanted = normalizeSpotName(name);
         String prefixMatch = null;  // 응답이 거리순이라 첫 접두 일치가 가장 가깝다
+        String mainWithoutImage = null;
 
         for (JsonNode item : parseItemNodes(rawJson)) {
             String image = item.path("firstimage").asText("");
+            String rawTitle = item.path("title").asText("");
             if (image.isBlank()) {
+                // 본 항목("마곡사 [유네스코 세계유산]")에 대표 사진이 없을 때가 있다. 그때 이름만 비슷한
+                // 다른 곳("마곡사 천연송림욕장") 사진을 붙이지 않고, 본 항목의 추가 사진을 먼저 본다.
+                if (mainWithoutImage == null && isMainPlace(rawTitle, name)) {
+                    mainWithoutImage = item.path("contentid").asText("");
+                }
                 continue;
             }
-            String title = normalizeSpotName(item.path("title").asText(""));
-            if (wanted.equals(title)) {
+            String title = normalizeSpotName(rawTitle);
+            if (wanted.equals(title) || isMainPlace(rawTitle, name)) {
                 return image;
             }
             if (prefixMatch == null && isPrefixMatch(wanted, title)) {
                 prefixMatch = image;
+            }
+        }
+        if (mainWithoutImage != null) {
+            List<String> detail = fetchDetailImages(mainWithoutImage);
+            if (!detail.isEmpty()) {
+                return detail.get(0);
             }
         }
         return prefixMatch;
