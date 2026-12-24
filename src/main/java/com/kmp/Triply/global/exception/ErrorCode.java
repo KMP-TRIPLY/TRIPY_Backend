@@ -68,6 +68,7 @@ public enum ErrorCode {
     INVALID_PHOTO(HttpStatus.BAD_REQUEST, "이미지 파일이 아니거나 허용 크기를 넘었습니다."),
     SAMPLE_PHOTO_DEMO_ONLY(HttpStatus.FORBIDDEN, "예시 사진 제출은 체험 계정만 쓸 수 있습니다."),
     SAMPLE_PHOTO_UNAVAILABLE(HttpStatus.NOT_FOUND, "이 장소에는 예시 사진이 없습니다. 직접 찍은 사진을 올려 주세요."),
+    SAMPLE_PHOTO_NOT_ALLOWED(HttpStatus.BAD_REQUEST, "이 미션의 예시 사진 목록에 없는 사진입니다. 목록에서 다시 골라 주세요."),
     PHOTO_STORAGE_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "사진 저장소를 사용할 수 없습니다."),
     PHOTO_VERIFICATION_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "사진 인증 판정을 할 수 없습니다. 잠시 후 다시 제출해주세요."),
 
