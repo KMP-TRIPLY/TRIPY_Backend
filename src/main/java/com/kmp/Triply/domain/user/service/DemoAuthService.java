@@ -15,9 +15,12 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -58,6 +61,43 @@ public class DemoAuthService {
 
     @Value("${triply.demo.expire-hours:24}")
     private long expireHours;
+
+    /** 공모전 등록 양식이 정한 테스트 계정 아이디. "openapi@메일도메인" 형식도 받는다. */
+    @Value("${triply.demo.test-login-id:openapi}")
+    private String testLoginId;
+
+    @Value("${triply.demo.test-login-password:2026openapi!}")
+    private String testLoginPassword;
+
+    /**
+     * 공모전 테스트 계정 로그인. 심사 사전 점검은 아이디·비밀번호로 로그인하므로 그 형식을 받는다.
+     *
+     * <p>계정 하나를 모든 심사위원이 같이 쓰면 게임이 한 계정에 묶여 서로 섞인다
+     * (한 계정은 진행 중인 게임이 하나뿐이다). 그래서 아이디·비밀번호가 맞으면
+     * 체험 버튼과 똑같이 로그인할 때마다 새 체험 계정을 만들어 준다 — 동시 접속해도 각자 따로 진행된다.
+     */
+    @Transactional
+    public TokenResponse testAccountLogin(String loginId, String password, String clientIp) {
+        if (!enabled) {
+            throw new CustomException(ErrorCode.DEMO_LOGIN_DISABLED);
+        }
+        if (!matchesTestAccount(loginId, password, testLoginId, testLoginPassword)) {
+            throw new CustomException(ErrorCode.INVALID_TEST_ACCOUNT);
+        }
+        return login(clientIp);
+    }
+
+    static boolean matchesTestAccount(String loginId, String password, String expectedId, String expectedPassword) {
+        if (loginId == null || password == null || expectedId == null || expectedId.isBlank()) {
+            return false;
+        }
+        String id = loginId.trim().toLowerCase(Locale.ROOT);
+        String wanted = expectedId.trim().toLowerCase(Locale.ROOT);
+        boolean idOk = id.equals(wanted) || id.startsWith(wanted + "@");
+        boolean passwordOk = MessageDigest.isEqual(
+                password.getBytes(StandardCharsets.UTF_8), expectedPassword.getBytes(StandardCharsets.UTF_8));
+        return idOk && passwordOk;
+    }
 
     @Transactional
     public TokenResponse login(String clientIp) {

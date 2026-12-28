@@ -1,5 +1,6 @@
 package com.kmp.Triply.domain.user.controller;
 
+import com.kmp.Triply.domain.user.dto.request.TestAccountLoginRequest;
 import com.kmp.Triply.domain.user.dto.request.TokenRefreshRequest;
 import com.kmp.Triply.domain.user.dto.response.TokenResponse;
 import com.kmp.Triply.domain.user.service.AuthService;
@@ -45,6 +46,19 @@ public class AuthController {
     public ResponseEntity<ApiResponse<TokenResponse>> demoLogin(HttpServletRequest request) {
         // server.forward-headers-strategy=framework 라 프록시 뒤에서도 실제 접속 IP 가 들어온다.
         return ResponseEntity.ok(ApiResponse.ok(demoAuthService.login(request.getRemoteAddr())));
+    }
+
+    @Operation(summary = "공모전 테스트 계정 로그인", description = """
+            공모전 심사용 테스트 계정(아이디 openapi, 비밀번호 2026openapi!)으로 로그인합니다.
+            맞으면 체험 계정 시작과 똑같이 로그인할 때마다 새 체험 계정을 만들어 토큰을 발급합니다 —
+            여러 심사위원이 같은 아이디로 동시에 로그인해도 게임이 섞이지 않습니다.
+            틀리면 401, 체험 모드가 꺼져 있으면 404 입니다.
+            """)
+    @PostMapping("/test-login")
+    public ResponseEntity<ApiResponse<TokenResponse>> testAccountLogin(
+            @Valid @RequestBody TestAccountLoginRequest body, HttpServletRequest request) {
+        return ResponseEntity.ok(ApiResponse.ok(demoAuthService.testAccountLogin(
+                body.getLoginId(), body.getPassword(), request.getRemoteAddr())));
     }
 
     @Operation(summary = "액세스 토큰 재발급", description = "리프레시 토큰으로 새 액세스/리프레시 토큰을 발급합니다.")

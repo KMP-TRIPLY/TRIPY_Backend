@@ -14,6 +14,7 @@ public enum ErrorCode {
 
     // Auth
     DEMO_LOGIN_DISABLED(HttpStatus.NOT_FOUND, "체험 모드가 열려 있지 않습니다."),
+    INVALID_TEST_ACCOUNT(HttpStatus.UNAUTHORIZED, "아이디 또는 비밀번호가 올바르지 않습니다."),
     DEMO_LOGIN_TOO_MANY(HttpStatus.TOO_MANY_REQUESTS, "체험 계정을 너무 많이 만들었습니다. 잠시 후 다시 시도해주세요."),
     GPS_REQUIRED(HttpStatus.FORBIDDEN, "현장에서 위치 인증이 필요합니다. 위치 권한을 켜고 스팟 근처에서 다시 시도해주세요."),
     DEMO_ROOM_MIXING(HttpStatus.FORBIDDEN, "체험 계정과 일반 계정은 같은 방에서 함께 플레이할 수 없습니다."),
