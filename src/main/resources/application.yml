@@ -138,6 +138,9 @@ triply:
     enabled: ${TRIPLY_DEMO_ENABLED:false}
     max-per-ip-per-hour: ${TRIPLY_DEMO_MAX_PER_IP_PER_HOUR:20}
     expire-hours: ${TRIPLY_DEMO_EXPIRE_HOURS:24}
+    # 공모전 등록 양식이 정한 테스트 계정. 맞으면 로그인할 때마다 새 체험 계정을 준다 (POST /api/auth/test-login).
+    test-login-id: ${TRIPLY_DEMO_TEST_LOGIN_ID:openapi}
+    test-login-password: ${TRIPLY_DEMO_TEST_LOGIN_PASSWORD:2026openapi!}
     cleanup-check-delay-ms: ${TRIPLY_DEMO_CLEANUP_CHECK_DELAY_MS:3600000}
 
 # ===== 미션 사진 인증 =====
